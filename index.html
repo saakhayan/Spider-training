@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spider-Trainer">
-<title>🕷️ Spider-Trainer — Spotlight 3</title>
+<title>🕷️ Spider-Trainer v2 — Spotlight 3</title>
 <style>
   :root {
     --spider-red: #e62429;
@@ -15,6 +15,7 @@
     --spider-yellow: #ffd700;
     --dark: #1a1a2e;
     --panel: #16213e;
+    --panel-light: #1f2b4d;
     --ok: #4caf50;
     --err: #f44336;
   }
@@ -32,7 +33,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
@@ -50,152 +51,196 @@
     margin-bottom: 10px;
     gap: 8px;
   }
-  .spider-avatar { font-size: 1.7rem; }
-  .subtitle { font-size: 0.75rem; opacity: 0.7; }
+  .hero-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .spider-avatar { font-size: 1.8rem; }
+  .hero-title { font-weight: bold; font-size: 0.95rem; line-height: 1.2; }
+  .hero-level { font-size: 0.75rem; color: var(--spider-yellow); }
   .score-panel { display: flex; gap: 6px; flex-shrink: 0; }
   .score-pill {
     background: var(--spider-blue);
     padding: 5px 10px;
     border-radius: 20px;
     font-weight: bold;
-    font-size: 0.9rem;
-    transition: transform 0.2s;
+    font-size: 0.85rem;
     white-space: nowrap;
   }
-  .score-pill.bump { transform: scale(1.2); }
-  .progress-web {
-    width: 100%;
-    max-width: 900px;
-    background: var(--panel);
-    border-radius: 16px;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-    border: 2px solid rgba(255,255,255,0.1);
-  }
-  .web-title { font-size: 0.8rem; opacity: 0.85; }
-  .web-cells {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
-    gap: 4px;
-    margin-top: 6px;
-  }
-  .web-cell {
-    aspect-ratio: 1;
-    border-radius: 50%;
+  .score-pill.bump { animation: bump 0.3s; }
+  @keyframes bump { 0%{transform:scale(1);} 50%{transform:scale(1.22);} 100%{transform:scale(1);} }
+
+  .xp-bar-wrap {
+    width: 100%; max-width: 900px;
+    height: 10px;
     background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .xp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--spider-red), var(--spider-yellow));
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  .screen { width: 100%; max-width: 900px; flex: 1; display: flex; flex-direction: column; }
+  .hidden { display: none !important; }
+
+  /* ---- ШТАБ ---- */
+  .module-tabs {
+    display: flex; gap: 8px; margin-bottom: 10px;
+  }
+  .module-tab {
+    flex: 1;
+    background: var(--panel);
+    border: 2px solid rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 10px 8px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
+  }
+  .module-tab.active {
+    border-color: var(--spider-yellow);
+    background: var(--spider-blue);
+  }
+  .mission-list { display: flex; flex-direction: column; gap: 10px; }
+  .mission-card {
+    background: var(--panel);
+    border: 2px solid var(--spider-red);
+    border-radius: 18px;
+    padding: 14px 16px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    transition: all 0.4s;
-    border: 2px solid rgba(255,255,255,0.15);
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.15s;
   }
-  .web-cell.done {
-    background: var(--spider-red);
-    border-color: var(--spider-yellow);
-    transform: scale(1.08);
-    box-shadow: 0 0 10px var(--spider-red);
+  .mission-card:active { transform: scale(0.98); }
+  .mission-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mission-icon { font-size: 2rem; flex-shrink: 0; }
+  .mission-name { font-weight: bold; font-size: 1.05rem; }
+  .mission-desc { font-size: 0.78rem; opacity: 0.8; line-height: 1.25; }
+  .mission-progress {
+    text-align: right; font-size: 0.85rem; font-weight: bold;
+    color: var(--spider-yellow); white-space: nowrap;
   }
-  .card {
-    width: 100%;
-    max-width: 900px;
+  .reset-link {
+    margin-top: 14px; text-align: center; font-size: 0.75rem; opacity: 0.55;
+    text-decoration: underline; cursor: pointer;
+  }
+
+  /* ---- ИГРОВОЙ ЭКРАН ---- */
+  .game-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; gap: 10px;
+  }
+  .btn-back {
+    background: rgba(255,255,255,0.12);
+    color: #fff; border: none; border-radius: 12px;
+    padding: 10px 14px; font-family: inherit; font-weight: bold;
+    font-size: 0.9rem; cursor: pointer;
+  }
+  .game-mode-title { font-weight: bold; font-size: 0.95rem; opacity: 0.9; text-align: right; }
+  .mini-progress-wrap {
+    width: 100%; height: 8px; background: rgba(255,255,255,0.1);
+    border-radius: 8px; overflow: hidden; margin-bottom: 12px;
+  }
+  .mini-progress { height: 100%; background: var(--spider-red); width: 0%; transition: width 0.3s; }
+
+  .game-card {
     background: var(--panel);
-    border-radius: 20px;
-    padding: 22px 16px;
     border: 2px solid var(--spider-red);
+    border-radius: 20px;
+    padding: 20px 14px;
     text-align: center;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
   .word-display {
-    font-size: 2.4rem;
-    font-weight: bold;
-    margin: 8px 0;
+    font-size: 2.2rem; font-weight: bold; margin: 6px 0;
     text-shadow: 2px 2px 0 var(--spider-red);
-    letter-spacing: 0.5px;
-    min-height: 3.4rem;
-    line-height: 1.15;
-    word-break: break-word;
+    line-height: 1.15; word-break: break-word;
   }
   .translation {
-    font-size: 1.05rem;
-    color: var(--spider-yellow);
-    margin-bottom: 16px;
-    min-height: 1.3rem;
+    font-size: 1.05rem; color: var(--spider-yellow); margin-bottom: 14px;
   }
-  .buttons {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-top: 10px;
+  .sentence-display {
+    font-size: 1.35rem; font-weight: bold; margin: 10px 0 18px;
+    line-height: 1.4;
   }
-  button {
-    font-family: inherit;
-    font-size: 1.05rem;
-    font-weight: bold;
-    padding: 14px 20px;
-    border: none;
+  .blank-word { color: var(--spider-yellow); text-decoration: underline; }
+
+  .options-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-top: 8px;
+  }
+  .option-btn {
+    background: var(--panel-light);
+    border: 2px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 14px 10px;
     border-radius: 14px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
     cursor: pointer;
-    transition: transform 0.12s, box-shadow 0.12s;
-    min-height: 50px;
-    flex: 1 1 140px;
-    max-width: 240px;
+    min-height: 54px;
+    transition: transform 0.1s, background 0.2s;
   }
-  button:active { transform: scale(0.96); }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-listen { background: var(--spider-blue); color: #fff; }
-  .btn-speak { background: var(--spider-red); color: #fff; font-size: 1.15rem; }
+  .option-btn:active { transform: scale(0.97); }
+  .option-btn.correct { background: var(--ok); border-color: #fff; }
+  .option-btn.wrong { background: var(--err); border-color: #fff; }
+  .option-btn:disabled { opacity: 0.75; }
+
+  .buttons {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px;
+  }
+  button.main-btn {
+    font-family: inherit; font-size: 1.05rem; font-weight: bold;
+    padding: 14px 20px; border: none; border-radius: 14px; cursor: pointer;
+    min-height: 50px; flex: 1 1 140px; max-width: 240px;
+    color: #fff;
+  }
+  .btn-listen { background: var(--spider-blue); }
+  .btn-speak { background: var(--spider-red); font-size: 1.12rem; }
   .btn-speak.listening {
-    background: var(--spider-yellow);
-    color: #000;
+    background: var(--spider-yellow); color: #000;
     animation: pulse 1s infinite;
   }
   @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 var(--spider-yellow); }
+    0%,100% { box-shadow: 0 0 0 0 var(--spider-yellow); }
     50% { box-shadow: 0 0 0 10px rgba(255,215,0,0); }
   }
   .btn-skip {
-    background: rgba(255,255,255,0.15);
-    color: #fff;
-    padding: 10px 18px;
-    font-size: 0.9rem;
-    min-height: 42px;
-    flex: 0 1 auto;
-    max-width: none;
+    background: rgba(255,255,255,0.15); color: #fff;
+    padding: 9px 16px; font-size: 0.88rem; min-height: 40px;
+    flex: 0 1 auto; max-width: none;
   }
   .feedback {
-    margin-top: 14px;
-    padding: 12px;
-    border-radius: 12px;
-    font-size: 1rem;
-    min-height: 64px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    line-height: 1.3;
+    margin-top: 12px; padding: 10px; border-radius: 12px;
+    font-size: 0.95rem; min-height: 56px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 4px; line-height: 1.3;
   }
-  .feedback.ok  { background: rgba(76,175,80,0.2);  border: 2px solid var(--ok); }
+  .feedback.ok  { background: rgba(76,175,80,0.2); border: 2px solid var(--ok); }
   .feedback.err { background: rgba(244,67,54,0.15); border: 2px solid var(--err); }
   .feedback.info { background: rgba(13,71,161,0.25); border: 2px solid var(--spider-blue); }
-  .heard { font-size: 0.85rem; opacity: 0.85; word-break: break-word; }
+  .heard { font-size: 0.82rem; opacity: 0.85; word-break: break-word; }
+
   .badge-popup {
-    position: fixed;
-    top: 50%; left: 50%;
+    position: fixed; top: 50%; left: 50%;
     transform: translate(-50%, -50%) scale(0);
     background: linear-gradient(135deg, var(--spider-red), var(--spider-blue));
-    padding: 20px 26px;
-    border-radius: 20px;
+    padding: 20px 26px; border-radius: 20px;
     border: 4px solid var(--spider-yellow);
-    font-size: 1.25rem;
-    font-weight: bold;
-    text-align: center;
+    font-size: 1.2rem; font-weight: bold; text-align: center;
     z-index: 1000;
     transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
     box-shadow: 0 0 30px var(--spider-yellow);
@@ -203,54 +248,53 @@
   }
   .badge-popup.show { transform: translate(-50%, -50%) scale(1); }
   .status-bar {
-    margin-top: 8px;
-    font-size: 0.78rem;
-    opacity: 0.75;
-    text-align: center;
-    max-width: 900px;
-    line-height: 1.35;
+    margin-top: 8px; font-size: 0.75rem; opacity: 0.7;
+    text-align: center; max-width: 900px; line-height: 1.3;
   }
   @media (max-width: 480px) {
-    .word-display { font-size: 2rem; }
-    .card { padding: 16px 12px; }
-    button { padding: 13px 14px; font-size: 1rem; }
-    .subtitle { display: none; }
+    .word-display { font-size: 1.9rem; }
+    .sentence-display { font-size: 1.15rem; }
+    .mission-desc { display: none; }
+    .game-card { padding: 16px 10px; }
   }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-    <span class="spider-avatar">🕷️</span>
-    <div style="min-width:0;">
-      <div style="font-weight:bold; font-size:1rem;">Spider-Trainer</div>
-      <div class="subtitle">Spotlight 3 · Module 1 · School days!</div>
+  <div class="hero-info">
+    <span class="spider-avatar" id="avatarIcon">🕷️</span>
+    <div>
+      <div class="hero-title" id="heroTitle">Новичок</div>
+      <div class="hero-level" id="heroLevel">Уровень 1</div>
     </div>
   </div>
   <div class="score-panel">
-    <span class="score-pill" id="scoreDisplay">⭐ 0</span>
+    <span class="score-pill" id="xpDisplay">✨ 0 XP</span>
     <span class="score-pill" id="streakDisplay">🔥 0</span>
   </div>
 </div>
 
-<div class="progress-web">
-  <div class="web-title">🕸️ Паутина прогресса — «очисти» все районы города</div>
-  <div class="web-cells" id="webCells"></div>
+<div class="xp-bar-wrap"><div class="xp-bar" id="xpBar"></div></div>
+
+<!-- ================= ШТАБ ================= -->
+<div class="screen" id="screenHome">
+  <div class="module-tabs" id="moduleTabs"></div>
+  <div class="mission-list" id="missionList"></div>
+  <div class="reset-link" id="resetLink">Сбросить прогресс этого модуля</div>
 </div>
 
-<div class="card">
-  <div id="wordDisplay" class="word-display">…</div>
-  <div id="translation" class="translation"></div>
-  <div class="buttons">
-    <button class="btn-listen" id="btnListen">🔊 Послушать</button>
-    <button class="btn-speak"  id="btnSpeak">🎤 Скажи!</button>
+<!-- ================= ИГРА ================= -->
+<div class="screen hidden" id="screenGame">
+  <div class="game-top">
+    <button class="btn-back" id="btnBack">← В штаб</button>
+    <div class="game-mode-title" id="gameModeTitle"></div>
   </div>
-  <div class="buttons">
-    <button class="btn-skip" id="btnSkip">Пропустить →</button>
-  </div>
-  <div id="feedback" class="feedback info">
-    Нажми «🔊 Послушать», затем «🎤 Скажи!»
+  <div class="mini-progress-wrap"><div class="mini-progress" id="miniProgress"></div></div>
+
+  <div class="game-card" id="gameCard">
+    <div id="taskArea"></div>
+    <div id="feedback" class="feedback info">…</div>
   </div>
 </div>
 
@@ -258,68 +302,170 @@
 <div class="badge-popup" id="badgePopup"></div>
 
 <script>
-const VOCAB = [
-  { word: 'pen',        translation: 'ручка',        emoji: '🖊️' },
-  { word: 'pencil',     translation: 'карандаш',     emoji: '✏️' },
-  { word: 'book',       translation: 'книга',        emoji: '📕' },
-  { word: 'ruler',      translation: 'линейка',      emoji: '📏' },
-  { word: 'rubber',     translation: 'ластик',       emoji: '🧽' },
-  { word: 'school bag', translation: 'рюкзак',       emoji: '🎒' },
-  { word: 'pencil case',translation: 'пенал',        emoji: '🗂️' },
-  { word: 'desk',       translation: 'парта',        emoji: '🪑' },
-  { word: 'chair',      translation: 'стул',         emoji: '💺' },
-  { word: 'Maths',      translation: 'математика',   emoji: '🔢' },
-  { word: 'English',    translation: 'английский',   emoji: '🇬🇧' },
-  { word: 'Art',        translation: 'ИЗО',          emoji: '🎨' },
-  { word: 'PE',         translation: 'физкультура',  emoji: '⚽' },
-  { word: 'Music',      translation: 'музыка',       emoji: '🎵' }
+/* ================= ДАННЫЕ КУРСА (Spotlight 3) ================= */
+const CURRICULUM = {
+  m1: {
+    id: 'm1',
+    title: 'Module 1 · School days!',
+    vocab: [
+      { word: 'pen',        translation: 'ручка',       emoji: '🖊️' },
+      { word: 'pencil',     translation: 'карандаш',    emoji: '✏️' },
+      { word: 'book',       translation: 'книга',       emoji: '📕' },
+      { word: 'ruler',      translation: 'линейка',     emoji: '📏' },
+      { word: 'rubber',     translation: 'ластик',      emoji: '🧽' },
+      { word: 'school bag', translation: 'рюкзак',      emoji: '🎒' },
+      { word: 'pencil case',translation: 'пенал',       emoji: '🗂️' },
+      { word: 'desk',       translation: 'парта',       emoji: '🪑' },
+      { word: 'chair',      translation: 'стул',        emoji: '💺' },
+      { word: 'Maths',      translation: 'математика',  emoji: '🔢' },
+      { word: 'English',    translation: 'английский',  emoji: '🇬🇧' },
+      { word: 'Art',        translation: 'ИЗО',         emoji: '🎨' },
+      { word: 'PE',         translation: 'физкультура', emoji: '⚽' },
+      { word: 'Music',      translation: 'музыка',      emoji: '🎵' }
+    ],
+    sentences: [
+      { text: 'I have got a new school ___.', answer: 'bag', options: ['bag','desk','chair','book'] },
+      { text: 'I write with a ___.', answer: 'pen', options: ['pen','rubber','ruler','chair'] },
+      { text: 'I draw a line with a ___.', answer: 'ruler', options: ['ruler','book','PE','Music'] },
+      { text: 'My pens are in my pencil ___.', answer: 'case', options: ['case','bag','book','desk'] },
+      { text: 'I sit at my ___.', answer: 'desk', options: ['desk','pen','Art','Maths'] },
+      { text: 'My favourite subject is ___.', answer: 'English', options: ['English','ruler','chair','rubber'] },
+      { text: 'In ___ we draw and paint.', answer: 'Art', options: ['Art','Maths','PE','pen'] },
+      { text: 'We run and play football at ___.', answer: 'PE', options: ['PE','Music','desk','book'] }
+    ]
+  },
+  m2: {
+    id: 'm2',
+    title: 'Module 2 · Family moments!',
+    vocab: [
+      { word: 'mum',     translation: 'мама',             emoji: '👩' },
+      { word: 'dad',     translation: 'папа',             emoji: '👨' },
+      { word: 'sister',  translation: 'сестра',           emoji: '👧' },
+      { word: 'brother', translation: 'брат',             emoji: '👦' },
+      { word: 'grandma', translation: 'бабушка',          emoji: '👵' },
+      { word: 'grandpa', translation: 'дедушка',          emoji: '👴' },
+      { word: 'aunt',    translation: 'тётя',             emoji: '👩‍🦰' },
+      { word: 'uncle',   translation: 'дядя',             emoji: '👨‍🦱' },
+      { word: 'cousin',  translation: 'двоюродный(ая)',   emoji: '🧑' },
+      { word: 'family',  translation: 'семья',            emoji: '👨‍👩‍👧‍👦' }
+    ],
+    sentences: [
+      { text: 'This is my ___. She is a teacher.', answer: 'mum', options: ['mum','dad','uncle','grandpa'] },
+      { text: 'My ___ is very strong.', answer: 'dad', options: ['dad','aunt','sister','mum'] },
+      { text: 'I have got a little ___.', answer: 'sister', options: ['sister','brother','grandpa','dad'] },
+      { text: 'We are a happy ___.', answer: 'family', options: ['family','desk','pencil','Art'] },
+      { text: 'My ___ is my mum\'s sister.', answer: 'aunt', options: ['aunt','uncle','grandpa','brother'] },
+      { text: 'My ___ is my dad\'s brother.', answer: 'uncle', options: ['uncle','aunt','sister','grandma'] },
+      { text: 'My ___ lives in the country.', answer: 'grandma', options: ['grandma','cousin','brother','sister'] }
+    ]
+  }
+};
+
+const MODES = {
+  pronounce: { id: 'pronounce', icon: '🎤', name: 'Голос героя', desc: 'Послушай и произнеси слово по-английски' },
+  quiz:      { id: 'quiz',      icon: '🕷️', name: 'Паучье чутьё', desc: 'Выбери правильный перевод слова' },
+  sentence:  { id: 'sentence',  icon: '🧩', name: 'Собери фразу', desc: 'Вставь пропущенное слово в предложение' }
+};
+
+/* ================= СОСТОЯНИЕ ================= */
+const LEVELS = [
+  { min: 0,   name: 'Новичок',           icon: '🕷️' },
+  { min: 120, name: 'Юный паучок',       icon: '🕸️' },
+  { min: 300, name: 'Герой района',      icon: '🦸' },
+  { min: 600, name: 'Защитник города',   icon: '🛡️' },
+  { min: 1000,name: 'Легенда паутины',   icon: '🏆' }
 ];
 
 const state = {
-  currentIndex: 0,
-  score: 0,
+  xp: 0,
   streak: 0,
   bestStreak: 0,
-  completed: new Set(),
   badges: new Set(),
-  isRecognizing: false,
-  skipMode: 'skip',
-  pendingAdvance: null
+  progress: {
+    m1: { pronounce: [], quiz: [], sentence: [] },
+    m2: { pronounce: [], quiz: [], sentence: [] }
+  },
+  activeModule: 'm1',
+  screen: 'home', // 'home' | 'game'
+  game: null // { moduleId, mode, queue, index, total, busy, currentItem, tempCompleted, ... }
 };
 
 function loadState() {
   try {
-    const s = JSON.parse(localStorage.getItem('spiderTrainerM1') || '{}');
-    if (s.completed) state.completed = new Set(s.completed);
-    if (s.badges)    state.badges    = new Set(s.badges);
-    if (typeof s.score === 'number') state.score = s.score;
-    if (typeof s.bestStreak === 'number') state.bestStreak = s.bestStreak;
-  } catch (e) {}
+    const raw = localStorage.getItem('spiderTrainerV2');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    state.xp = s.xp || 0;
+    state.bestStreak = s.bestStreak || 0;
+    state.badges = new Set(s.badges || []);
+    if (s.progress) {
+      for (const m of ['m1','m2']) {
+        for (const mode of ['pronounce','quiz','sentence']) {
+          if (Array.isArray(s.progress[m]?.[mode])) {
+            state.progress[m][mode] = s.progress[m][mode];
+          }
+        }
+      }
+    }
+  } catch(e) {}
 }
 function saveState() {
-  localStorage.setItem('spiderTrainerM1', JSON.stringify({
-    completed: [...state.completed],
+  localStorage.setItem('spiderTrainerV2', JSON.stringify({
+    xp: state.xp,
+    bestStreak: state.bestStreak,
     badges: [...state.badges],
-    score: state.score,
-    bestStreak: state.bestStreak
+    progress: state.progress
   }));
 }
 
+/* ================= DOM ================= */
+const $ = id => document.getElementById(id);
 const els = {
-  word:        document.getElementById('wordDisplay'),
-  translation: document.getElementById('translation'),
-  btnListen:   document.getElementById('btnListen'),
-  btnSpeak:    document.getElementById('btnSpeak'),
-  btnSkip:     document.getElementById('btnSkip'),
-  feedback:    document.getElementById('feedback'),
-  score:       document.getElementById('scoreDisplay'),
-  streak:      document.getElementById('streakDisplay'),
-  webCells:    document.getElementById('webCells'),
-  badgePopup:  document.getElementById('badgePopup'),
-  status:      document.getElementById('statusText')
+  avatarIcon: $('avatarIcon'),
+  heroTitle: $('heroTitle'),
+  heroLevel: $('heroLevel'),
+  xpDisplay: $('xpDisplay'),
+  streakDisplay: $('streakDisplay'),
+  xpBar: $('xpBar'),
+  screenHome: $('screenHome'),
+  screenGame: $('screenGame'),
+  moduleTabs: $('moduleTabs'),
+  missionList: $('missionList'),
+  resetLink: $('resetLink'),
+  btnBack: $('btnBack'),
+  gameModeTitle: $('gameModeTitle'),
+  miniProgress: $('miniProgress'),
+  taskArea: $('taskArea'),
+  feedback: $('feedback'),
+  badgePopup: $('badgePopup'),
+  statusText: $('statusText')
 };
 
-/* ---------- Озвучка с поддержкой мобильных ---------- */
+/* ================= ЗВУК (Web Audio API) ================= */
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, dur = 0.12, type = 'sine', delay = 0, vol = 0.15) {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + dur);
+}
+function sfxCorrect() { ensureAudio(); playTone(660, 0.1, 'sine', 0); playTone(880, 0.16, 'sine', 0.1); }
+function sfxWrong()   { ensureAudio(); playTone(220, 0.2, 'triangle', 0, 0.12); }
+function sfxLevelUp() { ensureAudio(); [523,659,784,1046].forEach((f,i)=>playTone(f,0.15,'sine',i*0.1)); }
+
+/* ================= ОЗВУЧКА ================= */
 let englishVoice = null;
 function pickVoice() {
   if (!('speechSynthesis' in window)) return;
@@ -327,8 +473,7 @@ function pickVoice() {
   englishVoice =
     voices.find(v => /en-US/i.test(v.lang) && /Google|Samantha|Alex/i.test(v.name)) ||
     voices.find(v => /en-US/i.test(v.lang)) ||
-    voices.find(v => /^en[-_]/i.test(v.lang)) ||
-    null;
+    voices.find(v => /^en[-_]/i.test(v.lang)) || null;
 }
 if ('speechSynthesis' in window) {
   pickVoice();
@@ -339,15 +484,13 @@ function speak(text, lang = 'en-US', rate = 0.85) {
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    u.rate = rate;
-    u.pitch = 1;
+    u.lang = lang; u.rate = rate; u.pitch = 1;
     if (englishVoice) u.voice = englishVoice;
     speechSynthesis.speak(u);
-  } catch (e) {}
+  } catch(e) {}
 }
 
-/* ---------- Распознавание речи ---------- */
+/* ================= РАСПОЗНАВАНИЕ ================= */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognizer = null;
 if (SR) {
@@ -358,7 +501,7 @@ if (SR) {
   recognizer.continuous = false;
 }
 
-/* ---------- Утилиты ---------- */
+/* ================= УТИЛИТЫ ================= */
 function levenshtein(a, b) {
   a = a.toLowerCase(); b = b.toLowerCase();
   const m = a.length, n = b.length;
@@ -384,56 +527,56 @@ function similarity(a, b) {
 }
 function compareTranscripts(heard, target) {
   const h = normalize(heard), t = normalize(target);
-  const s1 = similarity(h, t);
-  const s2 = similarity(h.replace(/\s/g,''), t.replace(/\s/g,''));
-  return Math.max(s1, s2);
+  return Math.max(
+    similarity(h, t),
+    similarity(h.replace(/\s/g,''), t.replace(/\s/g,''))
+  );
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
-/* ---------- Логика ---------- */
-function currentWord() { return VOCAB[state.currentIndex]; }
-
-function setFeedback(html, type = 'info', heard = null) {
-  els.feedback.className = 'feedback ' + type;
-  els.feedback.innerHTML =
-    html + (heard ? `<div class="heard">👂 Я услышал: «${heard}»</div>` : '');
+/* ================= УРОВНИ И XP ================= */
+function getLevelInfo(xp) {
+  let lvl = LEVELS[0], idx = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (xp >= LEVELS[i].min) { lvl = LEVELS[i]; idx = i; }
+  }
+  const next = LEVELS[idx + 1];
+  const prevMin = lvl.min;
+  const nextMin = next ? next.min : lvl.min + 500;
+  const pct = next ? Math.min(100, Math.round(((xp - prevMin) / (nextMin - prevMin)) * 100)) : 100;
+  return { level: lvl, index: idx + 1, pct, next };
 }
-function updateScoreUI(bump = false) {
-  els.score.textContent  = `⭐ ${state.score}`;
-  els.streak.textContent = `🔥 ${state.streak}`;
+function addXP(amount) {
+  const before = getLevelInfo(state.xp).index;
+  state.xp += amount;
+  const after = getLevelInfo(state.xp).index;
+  updateHeaderUI(true);
+  if (after > before) {
+    sfxLevelUp();
+    awardBadge('level_' + after, `⬆️ Новый уровень: ${getLevelInfo(state.xp).level.name}!`);
+  }
+  saveState();
+}
+function updateHeaderUI(bump = false) {
+  const info = getLevelInfo(state.xp);
+  els.avatarIcon.textContent = info.level.icon;
+  els.heroTitle.textContent = info.level.name;
+  els.heroLevel.textContent = `Уровень ${info.index}` + (info.next ? ` · до след. ${info.next.min - state.xp} XP` : ' · MAX');
+  els.xpDisplay.textContent = `✨ ${state.xp} XP`;
+  els.streakDisplay.textContent = `🔥 ${state.streak}`;
+  els.xpBar.style.width = info.pct + '%';
   if (bump) {
-    els.score.classList.add('bump');
-    setTimeout(() => els.score.classList.remove('bump'), 250);
+    els.xpDisplay.classList.remove('bump');
+    void els.xpDisplay.offsetWidth;
+    els.xpDisplay.classList.add('bump');
   }
-}
-function renderWeb() {
-  els.webCells.innerHTML = '';
-  VOCAB.forEach((w, i) => {
-    const cell = document.createElement('div');
-    cell.className = 'web-cell' + (state.completed.has(i) ? ' done' : '');
-    cell.textContent = state.completed.has(i) ? '✓' : (i + 1);
-    els.webCells.appendChild(cell);
-  });
-}
-function showWord() {
-  const w = currentWord();
-  els.word.textContent = w.emoji + ' ' + w.word;
-  els.translation.textContent = w.translation;
-  setFeedback('Нажми «🔊 Послушать», затем «🎤 Скажи!»', 'info');
-  els.btnSpeak.classList.remove('listening');
-  els.btnSpeak.textContent = '🎤 Скажи!';
-  els.btnSpeak.disabled = false;
-  els.btnListen.disabled = false;
-  renderWeb();
-}
-function nextWord() {
-  if (state.completed.size >= VOCAB.length) { showVictory(); return; }
-  let next = (state.currentIndex + 1) % VOCAB.length;
-  let guard = 0;
-  while (state.completed.has(next) && guard++ < VOCAB.length) {
-    next = (next + 1) % VOCAB.length;
-  }
-  state.currentIndex = next;
-  showWord();
 }
 function awardBadge(id, text) {
   if (state.badges.has(id)) return;
@@ -443,175 +586,467 @@ function awardBadge(id, text) {
   els.badgePopup.classList.add('show');
   setTimeout(() => els.badgePopup.classList.remove('show'), 2600);
 }
-function handleSuccess(heard) {
-  state.streak++;
-  state.bestStreak = Math.max(state.bestStreak, state.streak);
-  state.score += 10;
-  state.completed.add(state.currentIndex);
-  updateScoreUI(true);
-  renderWeb();
 
-  const praise =
-    state.streak >= 5 ? '🕷️ Невероятно! Паучье чутьё подсказывает — ты в ударе!' :
-    state.streak >= 3 ? '💪 Отлично! Продолжай в том же духе!' :
-                        '✅ Верно! Так держать!';
-  setFeedback(praise, 'ok', heard);
+/* ================= ЭКРАН ШТАБА ================= */
+function renderHome() {
+  // Вкладки модулей
+  els.moduleTabs.innerHTML = '';
+  Object.values(CURRICULUM).forEach(mod => {
+    const btn = document.createElement('button');
+    btn.className = 'module-tab' + (state.activeModule === mod.id ? ' active' : '');
+    btn.textContent = mod.title;
+    btn.addEventListener('click', () => {
+      ensureAudio();
+      state.activeModule = mod.id;
+      renderHome();
+    });
+    els.moduleTabs.appendChild(btn);
+  });
 
-  if (state.completed.size === 1) awardBadge('first',   '🕸️ Первая ниточка паутины!');
-  if (state.streak >= 3)          awardBadge('streak3', '🔥 Три подряд!');
-  if (state.streak >= 5)          awardBadge('streak5', '⭐ Пять подряд!');
-  if (state.streak >= 10)         awardBadge('streak10','🏆 Десять подряд! Легенда!');
-  if (state.completed.size === VOCAB.length)
-    awardBadge('victory', '🏆 Победа! Ты — настоящий герой!');
+  const mod = CURRICULUM[state.activeModule];
+  els.missionList.innerHTML = '';
 
+  Object.values(MODES).forEach(mode => {
+    const total = mode.id === 'pronounce' || mode.id === 'quiz'
+      ? mod.vocab.length
+      : mod.sentences.length;
+    const done = state.progress[mod.id][mode.id].length;
+
+    const card = document.createElement('div');
+    card.className = 'mission-card';
+    card.innerHTML = `
+      <div class="mission-left">
+        <div class="mission-icon">${mode.icon}</div>
+        <div>
+          <div class="mission-name">${mode.name}</div>
+          <div class="mission-desc">${mode.desc}</div>
+        </div>
+      </div>
+      <div class="mission-progress">${done} / ${total}<br>${done >= total ? '✅' : '▶'}</div>
+    `;
+    card.addEventListener('click', () => {
+      ensureAudio();
+      startGame(mod.id, mode.id);
+    });
+    els.missionList.appendChild(card);
+  });
+}
+
+els.resetLink.addEventListener('click', () => {
+  if (!confirm('Сбросить прогресс по этому модулю? XP останется.')) return;
+  const m = state.activeModule;
+  state.progress[m] = { pronounce: [], quiz: [], sentence: [] };
   saveState();
-  setTimeout(() => speak('Great job!', 'en-US', 0.9), 300);
-
-  state.pendingAdvance = setTimeout(() => {
-    state.pendingAdvance = null;
-    if (state.completed.size < VOCAB.length) nextWord();
-    else showVictory();
-  }, 1900);
-}
-function handleFail(heard, sim) {
-  state.streak = 0;
-  updateScoreUI();
-  const w = currentWord();
-  const hint =
-    sim > 0.4 && sim < 0.7
-      ? 'Почти получилось! Попробуй ещё разок.'
-      : 'Не сдавайся, герой! Послушай ещё раз и повтори.';
-  setFeedback(`❌ ${hint}<br><small>Нужно: <b>${w.word}</b></small>`, 'err', heard);
-  setTimeout(() => speak('Try again!', 'en-US', 0.9), 300);
-}
-function showVictory() {
-  els.word.textContent = '🏆 Победа!';
-  els.translation.textContent = 'Все слова модуля освоены!';
-  setFeedback('🕸️ Ты очистил весь город от ошибок! Человек-паук гордится тобой!', 'ok');
-  els.btnListen.disabled = true;
-  els.btnSpeak.disabled  = true;
-  els.btnSkip.textContent = '🔄 Начать заново';
-  state.skipMode = 'restart';
-  renderWeb();
-}
-
-/* ---------- Обработчики ---------- */
-els.btnListen.addEventListener('click', () => {
-  if (state.isRecognizing || state.pendingAdvance) return;
-  speak(currentWord().word);
+  renderHome();
 });
 
-els.btnSpeak.addEventListener('click', () => {
-  if (!recognizer) {
-    setFeedback('❌ На этом браузере распознавание речи недоступно. Открой в Chrome (Android) или Safari (iPhone).', 'err');
+/* ================= ЗАПУСК ИГРЫ ================= */
+function startGame(moduleId, mode) {
+  const mod = CURRICULUM[moduleId];
+  const items = mode === 'sentence' ? mod.sentences : mod.vocab;
+  const completedSet = new Set(state.progress[moduleId][mode]);
+
+  // Формируем очередь: сначала неосвоенные (перемешанные)
+  const todoIndices = [];
+  items.forEach((_, i) => { if (!completedSet.has(i)) todoIndices.push(i); });
+
+  if (todoIndices.length === 0) {
+    // всё уже пройдено -> можно пройти заново в тренировочном режиме
+    const retry = confirm('Все задания этого режима уже освоены! Хочешь пройти ещё раз для закрепления?');
+    if (!retry) return;
+    state.progress[moduleId][mode] = [];
+    saveState();
+  }
+
+  const fresh = shuffle(todoIndices.length ? todoIndices : items.map((_, i) => i));
+
+  state.game = {
+    moduleId,
+    mode,
+    items,
+    queue: fresh, // массив индексов
+    queuePos: 0,
+    totalOriginal: items.length,
+    busy: false,
+    currentIndex: null,
+    pendingTimer: null,
+    currentOptionsRendered: false
+  };
+
+  state.screen = 'game';
+  els.screenHome.classList.add('hidden');
+  els.screenGame.classList.remove('hidden');
+  els.gameModeTitle.textContent = `${mod.title} · ${MODES[mode].name}`;
+  els.statusText.textContent = mode === 'pronounce'
+    ? '💡 Нажми «Послушать», затем «Скажи» и произнеси слово.'
+    : '💡 Выбери правильный вариант.';
+
+  updateMiniProgress();
+  nextQuestion();
+}
+
+function updateMiniProgress() {
+  const g = state.game;
+  if (!g) return;
+  const done = state.progress[g.moduleId][g.mode].length;
+  const total = g.totalOriginal;
+  els.miniProgress.style.width = Math.min(100, Math.round((done / total) * 100)) + '%';
+}
+
+function goHome() {
+  cleanupRecognition();
+  if (state.game && state.game.pendingTimer) {
+    clearTimeout(state.game.pendingTimer);
+  }
+  state.game = null;
+  state.screen = 'home';
+  els.screenGame.classList.add('hidden');
+  els.screenHome.classList.remove('hidden');
+  els.statusText.textContent = '';
+  updateHeaderUI();
+  renderHome();
+}
+
+function cleanupRecognition() {
+  if (recognizer && state.game) {
+    try { recognizer.abort(); } catch(e) {}
+  }
+  if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch(e) {} }
+}
+
+els.btnBack.addEventListener('click', goHome);
+
+/* ================= ОЧЕРЕДЬ ВОПРОСОВ ================= */
+function nextQuestion() {
+  const g = state.game;
+  if (!g) return;
+
+  // Если очередь закончилась — победа
+  if (g.queuePos >= g.queue.length) {
+    finishMode();
     return;
   }
-  if (state.isRecognizing) return;
-  state.isRecognizing = true;
-  els.btnSpeak.disabled = true;
-  els.btnListen.disabled = true;
-  els.btnSpeak.textContent = '🎤 Слушаю...';
-  els.btnSpeak.classList.add('listening');
-  setFeedback('🎤 Говори!', 'info');
-  try { recognizer.start(); }
-  catch (e) {
-    state.isRecognizing = false;
-    els.btnSpeak.disabled = false;
-    els.btnListen.disabled = false;
-    els.btnSpeak.classList.remove('listening');
-    els.btnSpeak.textContent = '🎤 Скажи!';
-    setFeedback('⚠️ Не удалось запустить микрофон. Попробуй ещё раз.', 'err');
+
+  g.busy = false;
+  const itemIndex = g.queue[g.queuePos];
+  g.currentIndex = itemIndex;
+
+  if (g.mode === 'pronounce') renderPronounce(itemIndex);
+  else if (g.mode === 'quiz') renderQuiz(itemIndex);
+  else if (g.mode === 'sentence') renderSentence(itemIndex);
+}
+
+function advanceQueue(isCorrect, itemIndex) {
+  const g = state.game;
+  if (!g) return;
+
+  if (isCorrect) {
+    // отмечаем как освоенное
+    if (!state.progress[g.moduleId][g.mode].includes(itemIndex)) {
+      state.progress[g.moduleId][g.mode].push(itemIndex);
+      saveState();
+    }
+    g.queuePos++;
+  } else {
+    // возвращаем слово в очередь через 2-3 позиции
+    const insertAt = Math.min(g.queue.length, g.queuePos + 3);
+    // убираем текущий из старой позиции? Мы ещё не сдвинули queuePos.
+    // Удаляем текущий элемент из текущей позиции и вставляем позже
+    g.queue.splice(g.queuePos, 1);
+    g.queue.splice(Math.min(g.queue.length, g.queuePos + 2), 0, itemIndex);
   }
-});
 
-if (recognizer) {
+  updateMiniProgress();
+  updateHeaderUI();
+
+  g.pendingTimer = setTimeout(() => {
+    g.pendingTimer = null;
+    nextQuestion();
+  }, 1400);
+}
+
+function finishMode() {
+  const g = state.game;
+  if (!g) return;
+  sfxLevelUp();
+  els.gameModeTitle.textContent = '🏆 Миссия выполнена!';
+  els.taskArea.innerHTML = `
+    <div class="word-display">🏆 Победа!</div>
+    <div class="translation">Ты освоил все задания этого режима!</div>
+  `;
+  setFeedback('🕷️ Человек-паук гордится тобой! Возвращайся в штаб за новыми миссиями.', 'ok');
+  els.miniProgress.style.width = '100%';
+
+  // Кнопка назад становится активной, через 2.5 сек можно остаться или уйти
+  awardBadge('mode_' + g.moduleId + '_' + g.mode, '🏅 Режим пройден: ' + MODES[g.mode].name + '!');
+  if (state.progress[g.moduleId][g.mode].length >= g.totalOriginal) {
+    awardBadge('module_' + g.moduleId + '_' + g.mode + '_all', '🕸️ Паутина сплетена полностью!');
+  }
+}
+
+/* ================= РЕЖИМ 1: ПРОИЗНОШЕНИЕ ================= */
+function renderPronounce(index) {
+  const g = state.game;
+  const mod = CURRICULUM[g.moduleId];
+  const item = mod.vocab[index];
+
+  els.taskArea.innerHTML = `
+    <div class="word-display">${item.emoji} ${item.word}</div>
+    <div class="translation">${item.translation}</div>
+    <div class="buttons">
+      <button class="main-btn btn-listen" id="btnListen">🔊 Послушать</button>
+      <button class="main-btn btn-speak" id="btnSpeak">🎤 Скажи!</button>
+    </div>
+    <div class="buttons">
+      <button class="main-btn btn-skip" id="btnSkip">Пропустить →</button>
+    </div>
+  `;
+  setFeedback('Нажми «🔊 Послушать», затем «🎤 Скажи!»', 'info');
+
+  const btnListen = document.getElementById('btnListen');
+  const btnSpeak = document.getElementById('btnSpeak');
+  const btnSkip = document.getElementById('btnSkip');
+
+  btnListen.addEventListener('click', () => {
+    if (g.busy) return;
+    speak(item.word);
+  });
+
+  btnSkip.addEventListener('click', () => {
+    if (g.busy) return;
+    state.streak = 0;
+    updateHeaderUI();
+    advanceQueue(false, index);
+  });
+
+  if (!recognizer) {
+    btnSpeak.disabled = true;
+    setFeedback('❌ Этот браузер не поддерживает микрофон. Открой в Chrome (Android) или Safari (iPhone).', 'err');
+    return;
+  }
+
+  btnSpeak.addEventListener('click', () => {
+    if (g.busy) return;
+    g.busy = true;
+    btnSpeak.classList.add('listening');
+    btnSpeak.textContent = '🎤 Слушаю...';
+    btnSpeak.disabled = true;
+    btnListen.disabled = true;
+    setFeedback('🎤 Говори!', 'info');
+    try {
+      recognizer.start();
+    } catch(e) {
+      g.busy = false;
+      btnSpeak.classList.remove('listening');
+      btnSpeak.textContent = '🎤 Скажи!';
+      btnSpeak.disabled = false;
+      btnListen.disabled = false;
+      setFeedback('⚠️ Не удалось запустить микрофон. Попробуй ещё раз.', 'err');
+    }
+  });
+
   recognizer.onresult = (event) => {
-    state.isRecognizing = false;
-    els.btnSpeak.classList.remove('listening');
-    els.btnSpeak.textContent = '🎤 Скажи!';
+    if (!state.game || state.game.mode !== 'pronounce') return;
+    g.busy = false;
+    btnSpeak.classList.remove('listening');
+    btnSpeak.textContent = '🎤 Скажи!';
 
-    const target = normalize(currentWord().word);
-    let best = null, bestSim = -1;
+    let best = '', bestSim = -1;
     for (let i = 0; i < event.results[0].length; i++) {
       const heard = event.results[0][i].transcript;
-      const sim = compareTranscripts(heard, target);
+      const sim = compareTranscripts(heard, item.word);
       if (sim > bestSim) { bestSim = sim; best = heard; }
     }
-    if (bestSim >= 0.7) {
-      handleSuccess(best);
+
+    if (bestSim >= 0.68) {
+      onCorrectAnswer(item.word, best, `✅ Верно! ${item.word} — ${item.translation}`);
     } else {
-      els.btnSpeak.disabled = false;
-      els.btnListen.disabled = false;
-      handleFail(best, bestSim);
+      onWrongAnswer(item.word, best, bestSim);
     }
   };
 
   recognizer.onerror = (event) => {
-    state.isRecognizing = false;
-    els.btnSpeak.disabled = false;
-    els.btnListen.disabled = false;
-    els.btnSpeak.classList.remove('listening');
-    els.btnSpeak.textContent = '🎤 Скажи!';
+    if (!state.game || state.game.mode !== 'pronounce') return;
+    g.busy = false;
+    btnSpeak.classList.remove('listening');
+    btnSpeak.textContent = '🎤 Скажи!';
+    btnSpeak.disabled = false;
+    btnListen.disabled = false;
+
     if (event.error === 'no-speech') {
       setFeedback('🤔 Я ничего не услышал. Попробуй ещё раз громче!', 'err');
     } else if (event.error === 'not-allowed') {
-      setFeedback('🚫 Разреши доступ к микрофону в настройках браузера для этого сайта.', 'err');
+      setFeedback('🚫 Разреши доступ к микрофону в настройках браузера.', 'err');
     } else if (event.error === 'network') {
-      setFeedback('📶 Нет связи с сервисом распознавания. Проверь интернет или попробуй в Chrome/Safari.', 'err');
+      setFeedback('📶 Нет связи с распознаванием. Проверь интернет.', 'err');
     } else {
-      setFeedback('⚠️ Ошибка микрофона: ' + event.error, 'err');
+      setFeedback('⚠️ Ошибка: ' + event.error, 'err');
     }
   };
 
   recognizer.onend = () => {
-    if (state.isRecognizing) {
-      state.isRecognizing = false;
-      els.btnSpeak.disabled = false;
-      els.btnListen.disabled = false;
-      els.btnSpeak.classList.remove('listening');
-      els.btnSpeak.textContent = '🎤 Скажи!';
+    if (!state.game || state.game.mode !== 'pronounce') return;
+    if (g.busy) {
+      g.busy = false;
+      btnSpeak.classList.remove('listening');
+      btnSpeak.textContent = '🎤 Скажи!';
+      btnSpeak.disabled = false;
+      btnListen.disabled = false;
     }
   };
 }
 
-els.btnSkip.addEventListener('click', () => {
-  if (state.pendingAdvance) {
-    clearTimeout(state.pendingAdvance);
-    state.pendingAdvance = null;
-  }
-  if (state.skipMode === 'restart') {
-    state.completed.clear();
-    state.currentIndex = 0;
-    state.streak = 0;
-    state.skipMode = 'skip';
-    saveState();
-    els.btnSkip.textContent = 'Пропустить →';
-    showWord();
-  } else {
-    state.streak = 0;
-    updateScoreUI();
-    nextWord();
-  }
-});
+/* ================= РЕЖИМ 2: ВЫБОР ПЕРЕВОДА ================= */
+function renderQuiz(index) {
+  const g = state.game;
+  const mod = CURRICULUM[g.moduleId];
+  const item = mod.vocab[index];
 
-/* ---------- Старт ---------- */
+  // 3 неверных варианта из того же модуля
+  const others = mod.vocab
+    .map((v, i) => ({ ...v, idx: i }))
+    .filter(v => v.idx !== index)
+    .map(v => v.translation);
+  const wrongs = shuffle(others).slice(0, 3);
+  const options = shuffle([item.translation, ...wrongs]);
+
+  els.taskArea.innerHTML = `
+    <div class="word-display">${item.emoji} ${item.word}</div>
+    <div class="translation">Как переводится это слово?</div>
+    <div class="options-grid" id="optionsGrid"></div>
+  `;
+  setFeedback('Выбери правильный перевод', 'info');
+
+  // Автоматически озвучиваем слово, чтобы связывать звук и написание
+  setTimeout(() => { if (state.game && state.game.currentIndex === index) speak(item.word); }, 150);
+
+  const grid = document.getElementById('optionsGrid');
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if (g.busy) return;
+      g.busy = true;
+      grid.querySelectorAll('button').forEach(b => b.disabled = true);
+
+      if (opt === item.translation) {
+        btn.classList.add('correct');
+        onCorrectAnswer(item.word, opt, `✅ Верно! ${item.word} — ${item.translation}`);
+      } else {
+        btn.classList.add('wrong');
+        // подсветим правильный
+        grid.querySelectorAll('button').forEach(b => {
+          if (b.textContent === item.translation) b.classList.add('correct');
+        });
+        onWrongAnswer(item.word, opt, 0, `❌ Неверно. Правильный перевод: ${item.translation}`);
+      }
+    });
+    grid.appendChild(btn);
+  });
+}
+
+/* ================= РЕЖИМ 3: СОБЕРИ ФРАЗУ ================= */
+function renderSentence(index) {
+  const g = state.game;
+  const mod = CURRICULUM[g.moduleId];
+  const item = mod.sentences[index];
+
+  const opts = shuffle(item.options);
+
+  const sentenceHtml = item.text.replace('___', '<span class="blank-word">___</span>');
+  els.taskArea.innerHTML = `
+    <div class="sentence-display">${sentenceHtml}</div>
+    <div class="options-grid" id="optionsGrid"></div>
+  `;
+  setFeedback('Вставь пропущенное слово', 'info');
+
+  setTimeout(() => {
+    if (state.game && state.game.currentIndex === index) {
+      // читаем предложение целиком, слегка медленно, пропуская подчёркивание
+      const spoken = item.text.replace('___', '...').replace(/\s+/g, ' ').trim();
+      speak(spoken, 'en-US', 0.8);
+    }
+  }, 200);
+
+  const grid = document.getElementById('optionsGrid');
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if (g.busy) return;
+      g.busy = true;
+      grid.querySelectorAll('button').forEach(b => b.disabled = true);
+
+      if (opt === item.answer) {
+        btn.classList.add('correct');
+        onCorrectAnswer(item.answer, opt, `✅ Верно! ${item.text.replace('___', item.answer)}`);
+        speak(item.text.replace('___', item.answer), 'en-US', 0.85);
+      } else {
+        btn.classList.add('wrong');
+        grid.querySelectorAll('button').forEach(b => {
+          if (b.textContent === item.answer) b.classList.add('correct');
+        });
+        onWrongAnswer(item.answer, opt, 0, `❌ Неверно. Нужно слово: ${item.answer}`);
+      }
+    });
+    grid.appendChild(btn);
+  });
+}
+
+/* ================= ОБЩАЯ ОБРАБОТКА ОТВЕТОВ ================= */
+function onCorrectAnswer(targetWord, heard, message) {
+  const g = state.game;
+  if (!g) return;
+  state.streak++;
+  state.bestStreak = Math.max(state.bestStreak, state.streak);
+  sfxCorrect();
+  addXP(10);
+
+  let praise = '✅ Верно! Так держать!';
+  if (state.streak >= 5) praise = '🕷️ Невероятно! Паучье чутьё подсказывает — ты в ударе!';
+  else if (state.streak >= 3) praise = '💪 Отлично! Продолжай в том же духе!';
+  setFeedback(praise + '<br><small>' + message + '</small>', 'ok', heard && heard !== targetWord ? heard : null);
+
+  if (state.streak === 3)  awardBadge('streak3',  '🔥 Три подряд!');
+  if (state.streak === 5)  awardBadge('streak5',  '⭐ Пять подряд!');
+  if (state.streak === 10) awardBadge('streak10', '🏆 Десять подряд! Легенда!');
+
+  advanceQueue(true, g.currentIndex);
+}
+
+function onWrongAnswer(targetWord, heard, sim, customMsg) {
+  const g = state.game;
+  if (!g) return;
+  state.streak = 0;
+  sfxWrong();
+  updateHeaderUI();
+
+  let hint = customMsg || 'Не сдавайся, герой! Попробуй ещё раз.';
+  if (!customMsg && sim > 0.4 && sim < 0.68) hint = 'Почти получилось! Попробуй ещё разок.';
+  if (!customMsg) hint = `❌ ${hint}<br><small>Нужно: <b>${targetWord}</b></small>`;
+  setFeedback(hint, 'err', heard || null);
+
+  // Возврат слова в очередь через пару шагов
+  advanceQueue(false, g.currentIndex);
+}
+
+function setFeedback(html, type = 'info', heard = null) {
+  els.feedback.className = 'feedback ' + type;
+  els.feedback.innerHTML =
+    html + (heard ? `<div class="heard">👂 Я услышал: «${heard}»</div>` : '');
+}
+
+/* ================= СТАРТ ================= */
 function init() {
   loadState();
-  updateScoreUI();
-  renderWeb();
-  if (state.completed.size >= VOCAB.length) {
-    showVictory();
-  } else {
-    let idx = 0;
-    while (state.completed.has(idx) && idx < VOCAB.length) idx++;
-    state.currentIndex = idx < VOCAB.length ? idx : 0;
-    showWord();
-  }
-
+  updateHeaderUI();
+  renderHome();
   if (!recognizer) {
-    els.status.textContent = '⚠️ Этот браузер не поддерживает микрофон для английского. Открой в Chrome (Android) или Safari (iPhone).';
+    els.statusText.textContent = '⚠️ Микрофон недоступен в этом браузере. Игры на выбор перевода и фразы работают. Для произношения открой Chrome/Safari.';
   } else {
-    els.status.textContent = '💡 На телефоне: разреши микрофон при первом нажатии «🎤 Скажи!». Говори чётко по-английски.';
+    els.statusText.textContent = '🕷️ Выбери модуль и миссию в штабе героя.';
   }
 }
 
