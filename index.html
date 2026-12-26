@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spider-Trainer">
-<title>🕷️ Spider-Trainer v3 — Spotlight 3</title>
+<title>🕷️ Spider-Trainer v6 — Spotlight 3</title>
 <style>
   :root {
     --spider-red: #e62429;
@@ -18,6 +18,7 @@
     --panel-light: #1f2b4d;
     --ok: #4caf50;
     --err: #f44336;
+    --boss-purple: #6a1b9a;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -33,35 +34,32 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
   }
   .header {
-    width: 100%;
-    max-width: 900px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    width: 100%; max-width: 900px;
+    display: flex; justify-content: space-between; align-items: center;
     background: var(--panel);
-    padding: 8px 12px;
+    padding: 7px 11px;
     border-radius: 16px;
     border: 2px solid var(--spider-red);
-    margin-bottom: 8px;
+    margin-bottom: 7px;
     gap: 8px;
   }
   .hero-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .hero-avatar-svg { width: 42px; height: 42px; flex-shrink: 0; }
-  .hero-title { font-weight: bold; font-size: 0.9rem; line-height: 1.15; }
-  .hero-level { font-size: 0.72rem; color: var(--spider-yellow); }
+  .hero-title { font-weight: bold; font-size: 0.88rem; line-height: 1.15; }
+  .hero-level { font-size: 0.7rem; color: var(--spider-yellow); }
   .score-panel { display: flex; gap: 5px; flex-shrink: 0; }
   .score-pill {
     background: var(--spider-blue);
     padding: 4px 8px;
     border-radius: 20px;
     font-weight: bold;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     white-space: nowrap;
   }
   .score-pill.bump { animation: bump 0.3s; }
@@ -69,11 +67,11 @@
 
   .xp-bar-wrap {
     width: 100%; max-width: 900px;
-    height: 9px;
+    height: 8px;
     background: rgba(255,255,255,0.1);
     border-radius: 10px;
     overflow: hidden;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     border: 1px solid rgba(255,255,255,0.15);
   }
   .xp-bar {
@@ -90,56 +88,102 @@
   .daily-card {
     background: linear-gradient(135deg, rgba(13,71,161,0.45), rgba(22,33,62,0.9));
     border: 2px solid var(--spider-yellow);
-    border-radius: 16px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
+    border-radius: 14px;
+    padding: 7px 11px;
+    margin-bottom: 7px;
   }
   .daily-top {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.82rem; margin-bottom: 6px; gap: 8px;
+    font-size: 0.78rem; margin-bottom: 4px; gap: 8px;
   }
   .daily-title { font-weight: bold; color: var(--spider-yellow); }
-  .daily-bar-wrap {
-    height: 8px; background: rgba(0,0,0,0.35); border-radius: 8px; overflow: hidden;
-  }
-  .daily-bar {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--spider-yellow), #fff);
-    transition: width 0.4s;
-  }
+  .daily-bar-wrap { height: 6px; background: rgba(0,0,0,0.35); border-radius: 8px; overflow: hidden; }
+  .daily-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--spider-yellow), #fff); transition: width 0.4s; }
 
-  /* ---- ВКЛАДКИ МОДУЛЕЙ ---- */
-  .module-scroll {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .module-tab {
+  /* ---- КАРТА ГОРОДА ---- */
+  .map-card {
     background: var(--panel);
-    border: 2px solid rgba(255,255,255,0.14);
-    color: #fff;
-    padding: 8px 4px;
-    border-radius: 12px;
-    font-family: inherit;
-    font-weight: bold;
-    font-size: 0.75rem;
-    cursor: pointer;
-    text-align: center;
-    line-height: 1.2;
+    border: 2px solid var(--spider-blue);
+    border-radius: 16px;
+    padding: 6px 8px 8px;
+    margin-bottom: 7px;
   }
-  .module-tab.active {
-    border-color: var(--spider-yellow);
-    background: var(--spider-blue);
-    box-shadow: 0 0 10px rgba(255,215,0,0.35);
+  .map-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78rem; margin-bottom: 3px; gap: 8px;
+  }
+  .map-title { font-weight: bold; color: var(--spider-yellow); }
+  .map-counter { font-weight: bold; font-size: 0.75rem; opacity: 0.9; }
+  .map-svg-wrap { width: 100%; overflow: hidden; border-radius: 10px; }
+  .map-svg { width: 100%; height: auto; display: block; }
+  .map-node { cursor: pointer; }
+  .map-node:active .node-body { transform: scale(0.94); transform-origin: center; }
+  .map-node .node-body { transition: transform 0.12s; }
+  .spider-marker { animation: spiderHop 0.9s infinite alternate ease-in-out; transform-origin: center; }
+  @keyframes spiderHop { from { transform: translateY(0); } to { transform: translateY(-3.5px); } }
+
+  /* ---- БАННЕР РАЙОНА + ПОЛНЫЙ ГЕРОЙ ---- */
+  .district-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel-light);
+    border: 2px solid var(--spider-red);
+    border-radius: 14px;
+    padding: 6px 10px;
+    margin-bottom: 7px;
+    gap: 8px;
+  }
+  .district-hero {
+    width: 64px; height: 96px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .district-hero .hero-full-svg { width: 62px; height: 94px; }
+  .district-info { flex: 1; min-width: 0; }
+  .district-name { font-weight: bold; font-size: 0.88rem; line-height: 1.2; }
+  .district-sub { font-size: 0.72rem; opacity: 0.82; margin-top: 2px; }
+  .district-pct { font-weight: bold; font-size: 0.88rem; color: var(--spider-yellow); white-space: nowrap; }
+
+  /* ---- ПОЛНЫЙ SVG-ГЕРОЙ (МУДЫ) ---- */
+  .hero-full-svg {
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .hero-full-svg[data-mood="happy"] { transform: scale(1.08) translateY(-4px); }
+  .hero-full-svg[data-mood="sad"] { transform: scale(0.94) rotate(-3deg); }
+  .hero-full-svg[data-mood="listening"] { animation: heroFullBounce 0.75s infinite alternate; }
+  .hero-full-svg[data-mood="victory"] { transform: scale(1.12) translateY(-6px); }
+  .hero-full-svg[data-mood="boss"] { animation: heroReady 0.9s infinite alternate; }
+  @keyframes heroFullBounce {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-6px) scale(1.03); }
+  }
+  @keyframes heroReady {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px); }
+  }
+  .hero-full-svg .hf-eye-happy,
+  .hero-full-svg .hf-eye-sad { display: none; }
+  .hero-full-svg.hero-mood-happy .hf-eye-normal { display: none; }
+  .hero-full-svg.hero-mood-happy .hf-eye-happy { display: inline; }
+  .hero-full-svg.hero-mood-sad .hf-eye-normal { display: none; }
+  .hero-full-svg.hero-mood-sad .hf-eye-sad { display: inline; }
+  .hero-full-svg.hero-mood-listening .hf-aura,
+  .hero-full-svg.hero-mood-boss .hf-aura {
+    opacity: 0.85;
+    animation: auraPulse 1s infinite;
+  }
+  @keyframes auraPulse {
+    0%,100% { opacity: 0.35; }
+    50% { opacity: 0.95; }
   }
 
-  .mission-list { display: flex; flex-direction: column; gap: 9px; }
+  /* ---- СПИСОК МИССИЙ ---- */
+  .mission-list { display: flex; flex-direction: column; gap: 6px; }
   .mission-card {
     background: var(--panel);
     border: 2px solid var(--spider-red);
-    border-radius: 16px;
-    padding: 12px 14px;
+    border-radius: 14px;
+    padding: 9px 11px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -148,42 +192,98 @@
     transition: transform 0.14s;
   }
   .mission-card:active { transform: scale(0.98); }
-  .mission-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .mission-icon { font-size: 1.8rem; flex-shrink: 0; }
-  .mission-name { font-weight: bold; font-size: 1rem; }
-  .mission-desc { font-size: 0.76rem; opacity: 0.8; line-height: 1.2; }
+  .mission-card.boss-card {
+    border-color: var(--spider-yellow);
+    background: linear-gradient(135deg, rgba(106,27,154,0.55), rgba(22,33,62,0.95));
+    box-shadow: 0 0 12px rgba(255,215,0,0.25);
+  }
+  .mission-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .mission-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .mission-name { font-weight: bold; font-size: 0.92rem; }
+  .mission-desc { font-size: 0.72rem; opacity: 0.8; line-height: 1.15; }
   .mission-progress {
-    text-align: right; font-size: 0.85rem; font-weight: bold;
+    text-align: right; font-size: 0.78rem; font-weight: bold;
     color: var(--spider-yellow); white-space: nowrap;
   }
   .reset-link {
-    margin-top: 12px; text-align: center; font-size: 0.75rem; opacity: 0.55;
+    margin-top: 8px; text-align: center; font-size: 0.7rem; opacity: 0.55;
     text-decoration: underline; cursor: pointer;
   }
+
+  /* ---- ЭКРАН ПРАВИЛ ГРАММАТИКИ ---- */
+  .rules-hero-banner {
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, rgba(13,71,161,0.35), rgba(22,33,62,0.9));
+    border: 2px solid var(--spider-blue);
+    border-radius: 16px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .rules-hero-avatar { width: 76px; height: 114px; flex-shrink: 0; }
+  .rules-hero-avatar .hero-full-svg { width: 74px; height: 112px; }
+  .rules-hero-speech {
+    font-size: 0.84rem; line-height: 1.3;
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .rules-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .rule-card {
+    background: var(--panel);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-left: 5px solid var(--spider-yellow);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .rule-title { font-weight: bold; font-size: 0.94rem; color: var(--spider-yellow); margin-bottom: 4px; }
+  .rule-text { font-size: 0.84rem; line-height: 1.35; margin-bottom: 6px; }
+  .rule-example {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 6px 8px;
+    margin-top: 4px;
+    font-size: 0.8rem;
+  }
+  .rule-ex-en { font-weight: bold; }
+  .rule-ex-ru { opacity: 0.8; font-size: 0.76rem; }
+  .btn-mini-listen {
+    background: var(--spider-blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .rules-actions { display: flex; justify-content: center; margin-bottom: 8px; }
 
   /* ---- ИГРОВОЙ ЭКРАН ---- */
   .game-top {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 8px; gap: 8px;
+    margin-bottom: 6px; gap: 6px; flex-wrap: wrap;
   }
-  .btn-back {
+  .game-top-left { display: flex; gap: 6px; align-items: center; }
+  .btn-back, .btn-rules {
     background: rgba(255,255,255,0.12);
-    color: #fff; border: none; border-radius: 12px;
-    padding: 9px 12px; font-family: inherit; font-weight: bold;
-    font-size: 0.85rem; cursor: pointer;
+    color: #fff; border: none; border-radius: 10px;
+    padding: 8px 11px; font-family: inherit; font-weight: bold;
+    font-size: 0.8rem; cursor: pointer;
   }
-  .game-mode-title { font-weight: bold; font-size: 0.85rem; opacity: 0.9; text-align: right; }
+  .btn-rules { background: rgba(255,215,0,0.18); color: var(--spider-yellow); }
+  .game-mode-title { font-weight: bold; font-size: 0.78rem; opacity: 0.9; text-align: right; }
   .mini-progress-wrap {
-    width: 100%; height: 8px; background: rgba(255,255,255,0.1);
-    border-radius: 8px; overflow: hidden; margin-bottom: 10px;
+    width: 100%; height: 7px; background: rgba(255,255,255,0.1);
+    border-radius: 8px; overflow: hidden; margin-bottom: 8px;
   }
   .mini-progress { height: 100%; background: var(--spider-red); width: 0%; transition: width 0.3s; }
 
   .game-card {
     background: var(--panel);
     border: 2px solid var(--spider-red);
-    border-radius: 20px;
-    padding: 16px 12px;
+    border-radius: 18px;
+    padding: 10px 10px;
     text-align: center;
     flex: 1;
     display: flex;
@@ -193,159 +293,216 @@
   .game-hero-row {
     display: flex; justify-content: center; margin-bottom: 4px;
   }
-  .game-hero-svg {
-    width: 84px; height: 84px;
-    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
-  }
-  .game-hero-svg[data-mood="happy"] { transform: scale(1.12) translateY(-4px); }
-  .game-hero-svg[data-mood="sad"]   { transform: scale(0.94) rotate(-4deg); }
-  .game-hero-svg[data-mood="listening"] { animation: heroBounce 0.8s infinite alternate; }
-  .game-hero-svg[data-mood="victory"] { transform: scale(1.2); }
+  .game-hero-row .hero-full-svg { width: 86px; height: 130px; }
 
-  @keyframes heroBounce {
-    from { transform: translateY(0) scale(1); }
-    to   { transform: translateY(-6px) scale(1.05); }
+  /* ---- БОСС-АРЕНА ---- */
+  .boss-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(106,27,154,0.35), rgba(22,33,62,0.9));
+    border: 2px solid var(--spider-yellow);
+    border-radius: 14px;
+    padding: 6px 8px;
+    margin-bottom: 8px;
   }
-  /* Глаза героя */
-  .eye-happy { display: none; }
-  .hero-mood-happy .eye-normal { display: none; }
-  .hero-mood-happy .eye-happy { display: inline; }
-  .hero-mood-sad .eye-normal { transform: scaleY(0.55); transform-origin: center; }
-  .hero-mood-listening .web-ring { animation: pulseRing 0.9s infinite; }
-  @keyframes pulseRing {
-    0%,100% { opacity: 0.3; r: 22; }
-    50% { opacity: 1; r: 26; }
+  .boss-fighter { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .boss-fighter .hero-full-svg { width: 66px; height: 100px; }
+  .boss-svg { width: 74px; height: 86px; transition: transform 0.2s; }
+  .boss-svg[data-mood="hit"] { animation: bossHit 0.35s; }
+  .boss-svg[data-mood="attack"] { transform: scale(1.12) translateY(-3px); }
+  .boss-svg[data-mood="defeated"] { transform: rotate(15deg) scale(0.9); opacity: 0.5; }
+  @keyframes bossHit {
+    0% { transform: translateX(0); filter: brightness(1); }
+    30% { transform: translateX(-7px) scale(0.94); filter: brightness(2); }
+    60% { transform: translateX(7px) scale(1.04); filter: brightness(1.4); }
+    100% { transform: translateX(0); filter: brightness(1); }
   }
+  .boss-svg .boss-eye-hit { display: none; }
+  .boss-svg.hero-mood-hit .boss-eye-normal,
+  .boss-svg.hero-mood-defeated .boss-eye-normal { display: none; }
+  .boss-svg.hero-mood-hit .boss-eye-hit,
+  .boss-svg.hero-mood-defeated .boss-eye-hit { display: inline; }
+  .boss-vs { font-weight: bold; font-size: 0.85rem; color: var(--spider-yellow); opacity: 0.85; }
+  .boss-name-small { font-size: 0.68rem; font-weight: bold; color: var(--spider-yellow); text-align: center; max-width: 110px; }
+  .boss-hp-wrap {
+    width: 100px; height: 9px; background: rgba(0,0,0,0.45);
+    border-radius: 6px; overflow: hidden; margin-top: 3px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .boss-hp-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #e62429, #ff9100); transition: width 0.35s; }
+  .boss-hp-text { font-size: 0.7rem; margin-top: 2px; font-weight: bold; }
+  .hero-hearts { font-size: 0.85rem; margin-top: 2px; letter-spacing: 1px; }
 
   .word-display {
-    font-size: 2.1rem; font-weight: bold; margin: 4px 0;
+    font-size: 1.9rem; font-weight: bold; margin: 4px 0;
     text-shadow: 2px 2px 0 var(--spider-red);
     line-height: 1.15; word-break: break-word;
   }
-  .translation {
-    font-size: 1rem; color: var(--spider-yellow); margin-bottom: 12px;
-  }
-  .sentence-display {
-    font-size: 1.25rem; font-weight: bold; margin: 8px 0 14px;
-    line-height: 1.4;
-  }
+  .translation { font-size: 0.95rem; color: var(--spider-yellow); margin-bottom: 9px; }
+  .sentence-display { font-size: 1.15rem; font-weight: bold; margin: 6px 0 10px; line-height: 1.4; }
   .blank-word { color: var(--spider-yellow); text-decoration: underline; }
 
-  .options-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
-    margin-top: 6px;
-  }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; }
   .option-btn {
     background: var(--panel-light);
     border: 2px solid rgba(255,255,255,0.2);
     color: #fff;
-    padding: 12px 8px;
-    border-radius: 14px;
+    padding: 10px 7px;
+    border-radius: 13px;
     font-family: inherit;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: bold;
     cursor: pointer;
-    min-height: 56px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
+    min-height: 52px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     transition: transform 0.1s, background 0.2s;
   }
-  .option-btn .opt-emoji { font-size: 1.4rem; }
+  .option-btn .opt-emoji { font-size: 1.3rem; }
   .option-btn:active { transform: scale(0.97); }
   .option-btn.correct { background: var(--ok); border-color: #fff; }
   .option-btn.wrong { background: var(--err); border-color: #fff; }
   .option-btn:disabled { opacity: 0.78; }
 
-  .buttons {
-    display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; margin-top: 8px;
-  }
+  .buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
   button.main-btn {
-    font-family: inherit; font-size: 1rem; font-weight: bold;
-    padding: 13px 18px; border: none; border-radius: 14px; cursor: pointer;
-    min-height: 50px; flex: 1 1 130px; max-width: 230px;
+    font-family: inherit; font-size: 0.95rem; font-weight: bold;
+    padding: 11px 15px; border: none; border-radius: 13px; cursor: pointer;
+    min-height: 46px; flex: 1 1 130px; max-width: 240px;
     color: #fff;
   }
   .btn-listen { background: var(--spider-blue); }
-  .btn-speak { background: var(--spider-red); font-size: 1.08rem; }
-  .btn-speak.listening {
-    background: var(--spider-yellow); color: #000;
-    animation: pulse 1s infinite;
-  }
-  @keyframes pulse {
-    0%,100% { box-shadow: 0 0 0 0 var(--spider-yellow); }
-    50% { box-shadow: 0 0 0 10px rgba(255,215,0,0); }
-  }
-  .btn-skip {
-    background: rgba(255,255,255,0.15); color: #fff;
-    padding: 8px 14px; font-size: 0.84rem; min-height: 38px;
-    flex: 0 1 auto; max-width: none;
-  }
+  .btn-speak { background: var(--spider-red); font-size: 1.02rem; }
+  .btn-speak.listening { background: var(--spider-yellow); color: #000; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 var(--spider-yellow); } 50% { box-shadow: 0 0 0 10px rgba(255,215,0,0); } }
+  .btn-skip { background: rgba(255,255,255,0.15); color: #fff; padding: 7px 13px; font-size: 0.8rem; min-height: 36px; flex: 0 1 auto; max-width: none; }
+  .btn-boss { background: linear-gradient(135deg, #6a1b9a, #e62429); color: #fff; }
   .feedback {
-    margin-top: 10px; padding: 9px; border-radius: 12px;
-    font-size: 0.92rem; min-height: 54px;
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 4px; line-height: 1.3;
+    margin-top: 8px; padding: 8px; border-radius: 12px;
+    font-size: 0.88rem; min-height: 50px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; line-height: 1.3;
   }
-  .feedback.ok  { background: rgba(76,175,80,0.2); border: 2px solid var(--ok); }
+  .feedback.ok { background: rgba(76,175,80,0.2); border: 2px solid var(--ok); }
   .feedback.err { background: rgba(244,67,54,0.15); border: 2px solid var(--err); }
   .feedback.info { background: rgba(13,71,161,0.25); border: 2px solid var(--spider-blue); }
-  .heard { font-size: 0.8rem; opacity: 0.85; word-break: break-word; }
+  .heard { font-size: 0.76rem; opacity: 0.85; word-break: break-word; }
 
   .badge-popup {
     position: fixed; top: 50%; left: 50%;
     transform: translate(-50%, -50%) scale(0);
     background: linear-gradient(135deg, var(--spider-red), var(--spider-blue));
-    padding: 18px 24px; border-radius: 20px;
+    padding: 16px 22px; border-radius: 20px;
     border: 4px solid var(--spider-yellow);
-    font-size: 1.15rem; font-weight: bold; text-align: center;
+    font-size: 1.08rem; font-weight: bold; text-align: center;
     z-index: 1000;
     transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
     box-shadow: 0 0 30px var(--spider-yellow);
     max-width: 86vw;
   }
   .badge-popup.show { transform: translate(-50%, -50%) scale(1); }
-  .status-bar {
-    margin-top: 6px; font-size: 0.74rem; opacity: 0.72;
-    text-align: center; max-width: 900px; line-height: 1.3;
-  }
+  .status-bar { margin-top: 5px; font-size: 0.7rem; opacity: 0.72; text-align: center; max-width: 900px; line-height: 1.3; }
+
   @media (max-width: 480px) {
-    .word-display { font-size: 1.85rem; }
-    .sentence-display { font-size: 1.1rem; }
+    .word-display { font-size: 1.7rem; }
+    .sentence-display { font-size: 1.02rem; }
     .mission-desc { display: none; }
-    .game-card { padding: 12px 10px; }
-    .game-hero-svg { width: 70px; height: 70px; }
+    .game-card { padding: 8px 7px; }
+    .game-hero-row .hero-full-svg { width: 72px; height: 108px; }
   }
 </style>
 </head>
 <body>
 
-<!-- Скрытый шаблон SVG-героя, чтобы переиспользовать -->
+<!-- ===== ШАБЛОН: МАЛЕНЬКИЙ АВАТАР В ШАПКЕ ===== -->
 <template id="heroSvgTemplate">
   <svg class="game-hero-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" data-mood="idle">
     <circle class="web-ring" cx="50" cy="50" r="24" fill="none" stroke="#ffd700" stroke-width="2" stroke-dasharray="4 4" opacity="0.35"/>
-    <!-- Плечи -->
     <path d="M22 88 Q50 68 78 88 Z" fill="#0d47a1" stroke="#fff" stroke-width="2"/>
-    <!-- Голова в маске -->
     <circle cx="50" cy="44" r="26" fill="#e62429" stroke="#111" stroke-width="2"/>
-    <!-- Паутинка на маске -->
     <path d="M50 18 V70 M24 44 H76 M32 27 Q50 44 68 27 M32 61 Q50 44 68 61" stroke="#111" stroke-width="1.4" fill="none" opacity="0.65"/>
-    <!-- Глаза обычные -->
     <g class="eye-normal">
       <ellipse cx="40" cy="44" rx="8" ry="6.5" fill="#fff" stroke="#111" stroke-width="2" transform="rotate(-12 40 44)"/>
       <ellipse cx="60" cy="44" rx="8" ry="6.5" fill="#fff" stroke="#111" stroke-width="2" transform="rotate(12 60 44)"/>
-      <circle cx="41" cy="44" r="2.6" fill="#111"/>
-      <circle cx="59" cy="44" r="2.6" fill="#111"/>
+      <circle cx="41" cy="44" r="2.6" fill="#111"/><circle cx="59" cy="44" r="2.6" fill="#111"/>
     </g>
-    <!-- Глаза радостные -->
     <g class="eye-happy">
       <path d="M33 45 Q40 36 47 45" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
       <path d="M53 45 Q60 36 67 45" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
     </g>
-    <!-- Эмблема паука на груди -->
     <circle cx="50" cy="80" r="4.5" fill="#111"/>
+  </svg>
+</template>
+
+<!-- ===== ШАБЛОН: ПОЛНЫЙ АВАТАР-ПАУК ===== -->
+<template id="heroFullTemplate">
+  <svg class="hero-full-svg" viewBox="0 0 120 185" xmlns="http://www.w3.org/2000/svg" data-mood="idle">
+    <ellipse cx="60" cy="176" rx="30" ry="6" fill="rgba(0,0,0,0.35)"/>
+    <!-- Ноги -->
+    <path d="M48 106 L40 164 L55 164 L59 114 Z" fill="#0d47a1" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M72 106 L80 164 L65 164 L61 114 Z" fill="#0d47a1" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Ботинки -->
+    <path d="M38 160 L56 160 L58 176 L36 176 Z" fill="#e62429" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M64 160 L82 160 L84 176 L62 176 Z" fill="#e62429" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Левая рука -->
+    <path d="M44 64 Q28 80 32 102 Q35 110 42 108 L46 96 Q42 82 52 72 Z" fill="#0d47a1" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="37" cy="108" r="7" fill="#e62429" stroke="#111" stroke-width="2"/>
+    <!-- Правая рука -->
+    <path d="M76 64 Q94 74 92 92 Q88 102 80 98 L78 88 Q82 78 70 72 Z" fill="#0d47a1" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="86" cy="96" r="7" fill="#e62429" stroke="#111" stroke-width="2"/>
+    <!-- Торс -->
+    <path d="M44 58 Q60 52 76 58 L74 102 Q60 108 46 102 Z" fill="#e62429" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M46 98 L74 98 L72 116 Q60 120 48 116 Z" fill="#0d47a1" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Паутинка -->
+    <path d="M60 54 V104 M46 72 Q60 76 74 72 M46 86 Q60 90 74 86" stroke="#111" stroke-width="1.2" fill="none" opacity="0.6"/>
+    <!-- Эмблема паука -->
+    <g transform="translate(60, 78)">
+      <ellipse cx="0" cy="0" rx="3.5" ry="5" fill="#111"/>
+      <path d="M-3 -2 L-8 -6 M-3 0 L-9 0 M-3 2 L-8 6 M3 -2 L8 -6 M3 0 L9 0 M3 2 L8 6" stroke="#111" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+    <!-- Голова -->
+    <circle cx="60" cy="36" r="22" fill="#e62429" stroke="#111" stroke-width="2"/>
+    <path d="M60 14 V58 M38 36 H82 M46 21 Q60 36 74 21 M46 51 Q60 36 74 51" stroke="#111" stroke-width="1.2" fill="none" opacity="0.65"/>
+    <!-- Глаза -->
+    <g class="hf-eye-normal">
+      <path d="M42 33 Q48 26 55 31 Q51 40 42 39 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M78 33 Q72 26 65 31 Q69 40 78 39 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+    <g class="hf-eye-happy">
+      <path d="M43 36 Q48 29 54 36" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M66 36 Q72 29 77 36" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="hf-eye-sad">
+      <path d="M43 34 Q48 38 54 35" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M66 35 Q72 38 77 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <circle class="hf-aura" cx="60" cy="36" r="27" fill="none" stroke="#ffd700" stroke-width="2" stroke-dasharray="4 4" opacity="0"/>
+  </svg>
+</template>
+
+<!-- ===== ШАБЛОН: БОСС ===== -->
+<template id="bossSvgTemplate">
+  <svg class="boss-svg" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" data-mood="idle">
+    <ellipse cx="60" cy="132" rx="34" ry="6" fill="rgba(0,0,0,0.4)"/>
+    <path d="M34 86 Q12 80 8 98 Q14 104 24 96" fill="none" stroke="#2a1442" stroke-width="6" stroke-linecap="round"/>
+    <path d="M86 86 Q108 80 112 98 Q106 104 96 96" fill="none" stroke="#2a1442" stroke-width="6" stroke-linecap="round"/>
+    <path d="M36 98 Q18 108 22 122 Q30 124 38 112" fill="none" stroke="#3b1d5e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M84 98 Q102 108 98 122 Q90 124 82 112" fill="none" stroke="#3b1d5e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M38 54 Q60 42 82 54 L76 108 Q60 118 44 108 Z" fill="#3b1d5e" stroke="#111" stroke-width="2"/>
+    <circle cx="60" cy="82" r="11" fill="#e62429" opacity="0.85"/>
+    <text x="60" y="87" text-anchor="middle" font-size="13">💀</text>
+    <path d="M42 26 L48 10 L55 22 L60 6 L65 22 L72 10 L78 26 Z" fill="#ff9800" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="60" cy="38" r="22" fill="#2a1442" stroke="#111" stroke-width="2"/>
+    <g class="boss-eye-normal">
+      <ellipse cx="49" cy="37" rx="6" ry="4" fill="#ff1744" transform="rotate(-15 49 37)"/>
+      <ellipse cx="71" cy="37" rx="6" ry="4" fill="#ff1744" transform="rotate(15 71 37)"/>
+      <circle cx="49" cy="37" r="1.8" fill="#fff"/><circle cx="71" cy="37" r="1.8" fill="#fff"/>
+    </g>
+    <g class="boss-eye-hit">
+      <path d="M45 33 L53 41 M53 33 L45 41" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M67 33 L75 41 M75 33 L67 41" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <path d="M50 48 Q60 55 70 48" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
   </svg>
 </template>
 
@@ -354,7 +511,7 @@
     <div id="headerAvatar"></div>
     <div>
       <div class="hero-title" id="heroTitle">Новичок</div>
-      <div class="hero-level" id="heroLevel">Уровень 1</div>
+      <div class="hero-level" id="heroLevel">Ур. 1</div>
     </div>
   </div>
   <div class="score-panel">
@@ -375,20 +532,58 @@
     <div class="daily-bar-wrap"><div class="daily-bar" id="dailyBar"></div></div>
   </div>
 
-  <div class="module-scroll" id="moduleTabs"></div>
+  <div class="map-card">
+    <div class="map-header">
+      <span class="map-title">🗺️ Карта города-паутины</span>
+      <span class="map-counter" id="mapCounter">Очищено 0 / 8</span>
+    </div>
+    <div class="map-svg-wrap" id="mapContainer"></div>
+  </div>
+
+  <div class="district-banner" id="districtBanner">
+    <div class="district-hero" id="districtHero"></div>
+    <div class="district-info">
+      <div class="district-name" id="districtName">Module 1 · School days!</div>
+      <div class="district-sub" id="districtSub">Освоено 0 заданий</div>
+    </div>
+    <div class="district-pct" id="districtPct">0%</div>
+  </div>
+
   <div class="mission-list" id="missionList"></div>
-  <div class="reset-link" id="resetLink">Сбросить прогресс этого модуля</div>
+  <div class="reset-link" id="resetLink">Сбросить прогресс этого района</div>
+</div>
+
+<!-- ================= ЭКРАН ПРАВИЛ ГРАММАТИКИ ================= -->
+<div class="screen hidden" id="screenRules">
+  <div class="game-top">
+    <button class="btn-back" id="btnRulesBack">← В штаб</button>
+    <div class="game-mode-title" id="rulesTitle">📖 Грамматика</div>
+  </div>
+  <div class="rules-hero-banner">
+    <div class="rules-hero-avatar" id="rulesHeroAvatar"></div>
+    <div class="rules-hero-speech" id="rulesHeroSpeech">
+      Изучи правила, герой! А потом проверим твою силу в тренажёре.
+    </div>
+  </div>
+  <div class="rules-list" id="rulesList"></div>
+  <div class="rules-actions">
+    <button class="main-btn btn-speak" id="btnStartGrammarTrainer">🎯 Перейти к тренажёру →</button>
+  </div>
 </div>
 
 <!-- ================= ИГРА ================= -->
 <div class="screen hidden" id="screenGame">
   <div class="game-top">
-    <button class="btn-back" id="btnBack">← В штаб</button>
+    <div class="game-top-left">
+      <button class="btn-back" id="btnBack">← В штаб</button>
+      <button class="btn-rules hidden" id="btnOpenRules">📖 Правила</button>
+    </div>
     <div class="game-mode-title" id="gameModeTitle"></div>
   </div>
-  <div class="mini-progress-wrap"><div class="mini-progress" id="miniProgress"></div></div>
+  <div class="mini-progress-wrap" id="miniProgressWrap"><div class="mini-progress" id="miniProgress"></div></div>
 
   <div class="game-card" id="gameCard">
+    <div class="boss-stage hidden" id="bossStage"></div>
     <div class="game-hero-row" id="gameHeroRow"></div>
     <div id="taskArea"></div>
     <div id="feedback" class="feedback info">…</div>
@@ -403,6 +598,7 @@
 const CURRICULUM = {
   m1: {
     id: 'm1', short: 'M1', icon: '🎒', title: 'Module 1 · School days!',
+    bossName: 'Лорд Бардак',
     vocab: [
       { word: 'pen',        translation: 'ручка',       emoji: '🖊️' },
       { word: 'pencil',     translation: 'карандаш',    emoji: '✏️' },
@@ -426,10 +622,54 @@ const CURRICULUM = {
       { text: 'My pens are in my pencil ___.', answer: 'case', options: ['case','bag','book','desk'] },
       { text: 'I sit at my ___.', answer: 'desk', options: ['desk','pen','Art','Maths'] },
       { text: 'My favourite subject is ___.', answer: 'English', options: ['English','ruler','chair','rubber'] }
+    ],
+    grammar: [
+      { question: 'She ___ my sister.', options: ['am','is','are'], answer: 'is', rule: 'Глагол to be: he/she/it → is' },
+      { question: 'They ___ pupils.', options: ['am','is','are'], answer: 'are', rule: 'Глагол to be: they → are' },
+      { question: 'I ___ a pupil.', options: ['am','is','are'], answer: 'am', rule: 'Глагол to be: I → am' },
+      { question: 'My sister ___ got a new pen.', options: ['have','has'], answer: 'has', rule: 'Have got: he/she/it → has got' },
+      { question: '___ your book!', options: ['Open','Opens','Opening'], answer: 'Open', rule: 'Повелительное наклонение: глагол без окончаний' },
+      { question: 'This is ___ ruler.', options: ['a','an'], answer: 'a', rule: 'Артикль a перед согласными звуками' }
+    ],
+    grammarRules: [
+      {
+        title: 'Глагол to be (am / is / are)',
+        text: 'Глагол to be переводится как «быть, находиться». В настоящем времени он имеет три формы: I am, He/She/It is, You/We/They are.',
+        examples: [
+          { en: 'I am a pupil.', ru: 'Я ученик.' },
+          { en: 'She is my friend.', ru: 'Она моя подруга.' },
+          { en: 'They are in the classroom.', ru: 'Они в классе.' }
+        ]
+      },
+      {
+        title: 'Have got / Has got (у кого-то есть)',
+        text: 'I / You / We / They → have got. He / She / It → has got.',
+        examples: [
+          { en: 'I have got a pen.', ru: 'У меня есть ручка.' },
+          { en: 'She has got a school bag.', ru: 'У неё есть рюкзак.' }
+        ]
+      },
+      {
+        title: 'Повелительное наклонение (команды)',
+        text: 'Глагол используется без частицы to и без окончаний.',
+        examples: [
+          { en: 'Open your book!', ru: 'Открой книгу!' },
+          { en: 'Sit down, please.', ru: 'Садись, пожалуйста.' }
+        ]
+      },
+      {
+        title: 'Артикль a / an',
+        text: 'A — перед согласным звуком, an — перед гласным звуком.',
+        examples: [
+          { en: 'a ruler', ru: 'линейка' },
+          { en: 'an apple', ru: 'яблоко' }
+        ]
+      }
     ]
   },
   m2: {
     id: 'm2', short: 'M2', icon: '👨‍👩‍👧‍👦', title: 'Module 2 · Family moments!',
+    bossName: 'Тень Ссоры',
     vocab: [
       { word: 'mum',     translation: 'мама',           emoji: '👩' },
       { word: 'dad',     translation: 'папа',           emoji: '👨' },
@@ -448,10 +688,54 @@ const CURRICULUM = {
       { text: 'I have got a little ___.', answer: 'sister', options: ['sister','brother','grandpa','dad'] },
       { text: 'We are a happy ___.', answer: 'family', options: ['family','desk','pencil','Art'] },
       { text: 'My ___ is my mum\'s sister.', answer: 'aunt', options: ['aunt','uncle','grandpa','brother'] }
+    ],
+    grammar: [
+      { question: 'This is ___ sister.', options: ['my','me','I'], answer: 'my', rule: 'Притяжательное местоимение: my (мой)' },
+      { question: 'Nick has a sister. ___ sister is 5.', options: ['His','Her','My'], answer: 'His', rule: 'Притяжательное местоимение: his (его)' },
+      { question: 'Mary has a brother. ___ brother can run.', options: ['His','Her','My'], answer: 'Her', rule: 'Притяжательное местоимение: her (её)' },
+      { question: '___ are my friends.', options: ['They','Them','Their'], answer: 'They', rule: 'Личное местоимение: they (они)' },
+      { question: 'I have got two ___.', options: ['sister','sisters'], answer: 'sisters', rule: 'Множественное число: sister → sisters' },
+      { question: 'My mum and dad ___ kind.', options: ['is','are'], answer: 'are', rule: 'Глагол to be: mum and dad (they) → are' }
+    ],
+    grammarRules: [
+      {
+        title: 'Притяжательные местоимения (чей?)',
+        text: 'my — мой, your — твой/ваш, his — его, her — её, its — его/её, our — наш, their — их.',
+        examples: [
+          { en: 'This is my sister.', ru: 'Это моя сестра.' },
+          { en: 'His name is Tom.', ru: 'Его зовут Том.' },
+          { en: 'Her brother is little.', ru: 'Её брат маленький.' }
+        ]
+      },
+      {
+        title: 'Множественное число существительных',
+        text: 'Добавляем -s: sister → sisters, brother → brothers. Если слово оканчивается на -y, меняем на -ies: family → families.',
+        examples: [
+          { en: 'one sister → two sisters', ru: 'одна сестра → две сестры' },
+          { en: 'one family → two families', ru: 'одна семья → две семьи' }
+        ]
+      },
+      {
+        title: 'Личные местоимения',
+        text: 'I (я), you (ты/вы), he (он), she (она), it (оно), we (мы), they (они).',
+        examples: [
+          { en: 'They are my friends.', ru: 'Они мои друзья.' },
+          { en: 'We are a family.', ru: 'Мы семья.' }
+        ]
+      },
+      {
+        title: 'Глагол to be с семьёй',
+        text: 'Один человек → is, несколько → are.',
+        examples: [
+          { en: 'My dad is strong.', ru: 'Мой папа сильный.' },
+          { en: 'My grandparents are funny.', ru: 'Мои бабушка и дедушка смешные.' }
+        ]
+      }
     ]
   },
   m3: {
     id: 'm3', short: 'M3', icon: '🍔', title: 'Module 3 · All the things I like!',
+    bossName: 'Мистер Голод',
     vocab: [
       { word: 'burger',    translation: 'бургер',      emoji: '🍔' },
       { word: 'chips',     translation: 'картошка фри',emoji: '🍟' },
@@ -472,10 +756,54 @@ const CURRICULUM = {
       { text: 'My favourite fruit is ___.', answer: 'banana', options: ['banana','chocolate','burger','egg'] },
       { text: 'I have got some ___ for breakfast.', answer: 'milk', options: ['milk','pen','book','ball'] },
       { text: 'I don\'t like ___.', answer: 'chocolate', options: ['chocolate','apple','juice','milk'] }
+    ],
+    grammar: [
+      { question: 'I ___ got some milk.', options: ['have','has'], answer: 'have', rule: 'Have got: I/you/we/they → have got' },
+      { question: 'He ___ got a burger.', options: ['have','has'], answer: 'has', rule: 'Have got: he/she/it → has got' },
+      { question: 'Have you got ___ juice?', options: ['some','any'], answer: 'any', rule: 'Any в вопросительных предложениях' },
+      { question: 'I have got ___ chocolate.', options: ['some','any'], answer: 'some', rule: 'Some в утвердительных предложениях' },
+      { question: 'I ___ like chips.', options: ['don\'t','doesn\'t'], answer: 'don\'t', rule: 'Present Simple: I/you/we/they → don\'t' },
+      { question: 'She ___ like milk.', options: ['don\'t','doesn\'t'], answer: 'doesn\'t', rule: 'Present Simple: he/she/it → doesn\'t' }
+    ],
+    grammarRules: [
+      {
+        title: 'Have got / Has got',
+        text: 'I / You / We / They → have got. He / She / It → has got.',
+        examples: [
+          { en: 'I have got some milk.', ru: 'У меня есть немного молока.' },
+          { en: 'He has got a burger.', ru: 'У него есть бургер.' }
+        ]
+      },
+      {
+        title: 'Some и any (немного / сколько-нибудь)',
+        text: 'Some — в утвердительных предложениях. Any — в вопросах и отрицаниях.',
+        examples: [
+          { en: 'I have got some chocolate.', ru: 'У меня есть шоколад.' },
+          { en: 'Have you got any juice?', ru: 'У тебя есть сок?' }
+        ]
+      },
+      {
+        title: 'Present Simple: like / likes',
+        text: 'I / You / We / They → like. He / She / It → likes. Отрицание: don\'t like / doesn\'t like.',
+        examples: [
+          { en: 'I like chips.', ru: 'Я люблю картошку фри.' },
+          { en: 'She likes apples.', ru: 'Она любит яблоки.' },
+          { en: 'He doesn\'t like milk.', ru: 'Он не любит молоко.' }
+        ]
+      },
+      {
+        title: 'Вопросы Do / Does',
+        text: 'Do you like...? / Does he like...?',
+        examples: [
+          { en: 'Do you like bananas?', ru: 'Ты любишь бананы?' },
+          { en: 'Does she like cake?', ru: 'Она любит торт?' }
+        ]
+      }
     ]
   },
   m4: {
     id: 'm4', short: 'M4', icon: '🧸', title: 'Module 4 · Come in and play!',
+    bossName: 'Разрушитель Игрушек',
     vocab: [
       { word: 'ball',         translation: 'мяч',          emoji: '⚽' },
       { word: 'doll',         translation: 'кукла',        emoji: '🪆' },
@@ -496,10 +824,55 @@ const CURRICULUM = {
       { text: 'Look at ___ toys!', answer: 'these', options: ['these','this','a','an'] },
       { text: 'My ___ is on the table.', answer: 'lamp', options: ['lamp','ball','doll','train'] },
       { text: 'I play with my ___ horse.', answer: 'rocking', options: ['rocking','teddy','tea','plane'] }
+    ],
+    grammar: [
+      { question: 'This is ___ apple.', options: ['a','an'], answer: 'an', rule: 'Артикль an перед гласными звуками' },
+      { question: '___ is my teddy bear.', options: ['This','These'], answer: 'This', rule: 'This — единственное число (этот)' },
+      { question: '___ are my toys.', options: ['That','Those'], answer: 'Those', rule: 'Those — множественное число (те)' },
+      { question: 'The doll is ___ the table.', options: ['on','in','under'], answer: 'on', rule: 'Предлог on — на поверхности' },
+      { question: 'The ball is ___ the box.', options: ['on','in','under'], answer: 'in', rule: 'Предлог in — внутри' },
+      { question: 'My sister\'s ___ is red.', options: ['doll','dolls'], answer: 'doll', rule: 'Притяжательный падеж: sister\'s doll' }
+    ],
+    grammarRules: [
+      {
+        title: 'Артикль a / an',
+        text: 'a — перед согласным звуком, an — перед гласным звуком.',
+        examples: [
+          { en: 'a ball', ru: 'мяч' },
+          { en: 'an orange', ru: 'апельсин' },
+          { en: 'a teddy bear', ru: 'мишка' }
+        ]
+      },
+      {
+        title: 'Указательные местоимения',
+        text: 'this — этот (ед. ч., близко), that — тот (ед. ч., далеко), these — эти (мн. ч., близко), those — те (мн. ч., далеко).',
+        examples: [
+          { en: 'This is my doll.', ru: 'Это моя кукла.' },
+          { en: 'Those are my toys.', ru: 'Те — мои игрушки.' }
+        ]
+      },
+      {
+        title: 'Предлоги места in, on, under',
+        text: 'in — внутри, on — на поверхности, under — под.',
+        examples: [
+          { en: 'The ball is in the box.', ru: 'Мяч в коробке.' },
+          { en: 'The lamp is on the table.', ru: 'Лампа на столе.' },
+          { en: 'The cat is under the chair.', ru: 'Кошка под стулом.' }
+        ]
+      },
+      {
+        title: 'Притяжательный падеж (\'s)',
+        text: 'Добавляем \'s к одушевлённому существительному, чтобы сказать «чей?».',
+        examples: [
+          { en: 'my sister\'s doll', ru: 'кукла моей сестры' },
+          { en: 'Teddy\'s house', ru: 'домик Тедди' }
+        ]
+      }
     ]
   },
   m5: {
     id: 'm5', short: 'M5', icon: '🐾', title: 'Module 5 · Furry friends!',
+    bossName: 'Дикий Коготь',
     vocab: [
       { word: 'cat',      translation: 'кошка',   emoji: '🐱' },
       { word: 'dog',      translation: 'собака',  emoji: '🐶' },
@@ -520,10 +893,54 @@ const CURRICULUM = {
       { text: 'A ___ has got a long tail.', answer: 'mouse', options: ['mouse','frog','fish','tortoise'] },
       { text: 'I have got a pet ___.', answer: 'cat', options: ['cat','desk','book','apple'] },
       { text: 'A ___ has got four legs.', answer: 'horse', options: ['horse','bird','fish','spider'] }
+    ],
+    grammar: [
+      { question: 'A fish ___ swim.', options: ['can','can\'t'], answer: 'can', rule: 'Can — способность (может)' },
+      { question: 'Frogs ___ jump.', options: ['can','can\'t'], answer: 'can', rule: 'Can — способность (могут)' },
+      { question: 'A bird ___ sing.', options: ['can','can\'t'], answer: 'can', rule: 'Can — способность (может)' },
+      { question: 'A tortoise ___ run fast.', options: ['can','can\'t'], answer: 'can\'t', rule: 'Can\'t — не может' },
+      { question: 'A cat ___ got four legs.', options: ['have','has'], answer: 'has', rule: 'Have got: he/she/it → has got' },
+      { question: 'I ___ got a pet.', options: ['have','has'], answer: 'have', rule: 'Have got: I → have got' }
+    ],
+    grammarRules: [
+      {
+        title: 'Модальный глагол can / can\'t',
+        text: 'Can означает «уметь, мочь» и не меняется по лицам. Отрицание — can\'t (не может).',
+        examples: [
+          { en: 'A bird can sing.', ru: 'Птица умеет петь.' },
+          { en: 'A fish can swim.', ru: 'Рыба умеет плавать.' },
+          { en: 'A tortoise can\'t run fast.', ru: 'Черепаха не может быстро бегать.' }
+        ]
+      },
+      {
+        title: 'Have got / Has got с животными',
+        text: 'It has got… / They have got…',
+        examples: [
+          { en: 'A cat has got four legs.', ru: 'У кошки четыре лапы.' },
+          { en: 'I have got a pet.', ru: 'У меня есть питомец.' }
+        ]
+      },
+      {
+        title: 'Множественное число (включая исключения)',
+        text: 'Обычно добавляем -s, но есть исключения: mouse → mice, fish → fish.',
+        examples: [
+          { en: 'one mouse → two mice', ru: 'одна мышь → две мыши' },
+          { en: 'one fish → two fish', ru: 'одна рыба → две рыбы' }
+        ]
+      },
+      {
+        title: 'Вопросы с Can...?',
+        text: 'Can a frog jump? — Yes, it can. / No, it can\'t.',
+        examples: [
+          { en: 'Can a dog swim?', ru: 'Собака умеет плавать?' },
+          { en: 'Can a spider fly? — No, it can\'t.', ru: 'Паук умеет летать? — Нет.' }
+        ]
+      }
     ]
   },
   m6: {
     id: 'm6', short: 'M6', icon: '🏡', title: 'Module 6 · Home, sweet home!',
+    bossName: 'Призрак Чердака',
     vocab: [
       { word: 'bedroom',     translation: 'спальня',    emoji: '🛏️' },
       { word: 'kitchen',     translation: 'кухня',      emoji: '🍳' },
@@ -542,10 +959,52 @@ const CURRICULUM = {
       { text: 'There ___ two beds in the bedroom.', answer: 'are', options: ['are','is','am','be'] },
       { text: 'The cat is ___ the table.', answer: 'under', options: ['under','in','on','at'] },
       { text: 'I sleep in the ___.', answer: 'bedroom', options: ['bedroom','kitchen','garden','bathroom'] }
+    ],
+    grammar: [
+      { question: 'There ___ a sofa in the room.', options: ['is','are'], answer: 'is', rule: 'There is + единственное число' },
+      { question: 'There ___ two chairs in the kitchen.', options: ['is','are'], answer: 'are', rule: 'There are + множественное число' },
+      { question: 'The cat is ___ the table.', options: ['under','in','on'], answer: 'under', rule: 'Предлог under — под' },
+      { question: 'The lamp is ___ the table.', options: ['on','in','under'], answer: 'on', rule: 'Предлог on — на поверхности' },
+      { question: 'The toys are ___ the box.', options: ['in','on','under'], answer: 'in', rule: 'Предлог in — внутри' },
+      { question: 'There ___ a fridge in the kitchen.', options: ['is','are'], answer: 'is', rule: 'There is + единственное число' }
+    ],
+    grammarRules: [
+      {
+        title: 'Конструкция There is / There are',
+        text: 'There is + единственное число. There are + множественное число.',
+        examples: [
+          { en: 'There is a sofa in the living room.', ru: 'В гостиной есть диван.' },
+          { en: 'There are two beds in the bedroom.', ru: 'В спальне две кровати.' }
+        ]
+      },
+      {
+        title: 'Предлоги места',
+        text: 'in — в, on — на, under — под, behind — за, next to — рядом с.',
+        examples: [
+          { en: 'The cat is under the table.', ru: 'Кошка под столом.' },
+          { en: 'The fridge is next to the cooker.', ru: 'Холодильник рядом с плитой.' }
+        ]
+      },
+      {
+        title: 'Вопросы Is there...? / Are there...?',
+        text: 'Is there a lamp in the bedroom? — Yes, there is. / No, there isn\'t.',
+        examples: [
+          { en: 'Is there a lamp in the bedroom?', ru: 'В спальне есть лампа?' }
+        ]
+      },
+      {
+        title: 'Отрицание There isn\'t / There aren\'t',
+        text: 'There isn\'t + ед. ч. There aren\'t + мн. ч.',
+        examples: [
+          { en: 'There isn\'t a TV in the kitchen.', ru: 'На кухне нет телевизора.' },
+          { en: 'There aren\'t any chairs in the garden.', ru: 'В саду нет стульев.' }
+        ]
+      }
     ]
   },
   m7: {
     id: 'm7', short: 'M7', icon: '🎡', title: 'Module 7 · A Day off!',
+    bossName: 'Скучный День',
     vocab: [
       { word: 'park',         translation: 'парк',          emoji: '🌳' },
       { word: 'cinema',       translation: 'кинотеатр',     emoji: '🎬' },
@@ -564,10 +1023,54 @@ const CURRICULUM = {
       { text: 'We go to the ___ to see animals.', answer: 'zoo', options: ['zoo','cinema','cafe','park'] },
       { text: 'They are ___ football.', answer: 'playing', options: ['playing','play','plays','played'] },
       { text: 'I like to read a ___ at home.', answer: 'book', options: ['book','bike','zoo','TV'] }
+    ],
+    grammar: [
+      { question: 'I ___ watching TV now.', options: ['am','is','are'], answer: 'am', rule: 'Present Continuous: I → am + V-ing' },
+      { question: 'She ___ riding a bike.', options: ['am','is','are'], answer: 'is', rule: 'Present Continuous: he/she/it → is + V-ing' },
+      { question: 'They ___ playing football.', options: ['am','is','are'], answer: 'are', rule: 'Present Continuous: they → are + V-ing' },
+      { question: 'We ___ having fun!', options: ['am','is','are'], answer: 'are', rule: 'Present Continuous: we → are + V-ing' },
+      { question: 'He is ___ a book now.', options: ['read','reading','reads'], answer: 'reading', rule: 'Present Continuous: глагол + -ing' },
+      { question: 'I ___ not watching TV.', options: ['am','is','are'], answer: 'am', rule: 'Отрицание: am not + V-ing' }
+    ],
+    grammarRules: [
+      {
+        title: 'Present Continuous (действие сейчас)',
+        text: 'am / is / are + глагол с окончанием -ing.',
+        examples: [
+          { en: 'I am watching TV now.', ru: 'Я сейчас смотрю телевизор.' },
+          { en: 'She is riding a bike.', ru: 'Она катается на велосипеде.' },
+          { en: 'They are playing football.', ru: 'Они играют в футбол.' }
+        ]
+      },
+      {
+        title: 'Отрицание в Present Continuous',
+        text: 'am not / isn\'t / aren\'t + V-ing.',
+        examples: [
+          { en: 'I am not watching TV.', ru: 'Я не смотрю телевизор.' },
+          { en: 'He isn\'t sleeping.', ru: 'Он не спит.' }
+        ]
+      },
+      {
+        title: 'Вопросы в Present Continuous',
+        text: 'Am / Is / Are + подлежащее + V-ing?',
+        examples: [
+          { en: 'Are you playing football?', ru: 'Ты играешь в футбол?' },
+          { en: 'Is she reading a book?', ru: 'Она читает книгу?' }
+        ]
+      },
+      {
+        title: 'Правописание -ing',
+        text: 'read → reading, ride → riding (убираем немую e), run → running (удваиваем согласную).',
+        examples: [
+          { en: 'ride → riding', ru: 'кататься → катается' },
+          { en: 'watch → watching', ru: 'смотреть → смотрит' }
+        ]
+      }
     ]
   },
   m8: {
     id: 'm8', short: 'M8', icon: '⏰', title: 'Module 8 · Day by day!',
+    bossName: 'Пожиратель Времени',
     vocab: [
       { word: 'Monday',       translation: 'понедельник', emoji: '1️⃣' },
       { word: 'Tuesday',      translation: 'вторник',     emoji: '2️⃣' },
@@ -588,6 +1091,50 @@ const CURRICULUM = {
       { text: 'I ___ my homework every day.', answer: 'do', options: ['do','does','doing','did'] },
       { text: 'She ___ breakfast at 8 o\'clock.', answer: 'has', options: ['has','have','having','had'] },
       { text: 'I go to bed ___ the evening.', answer: 'in', options: ['in','on','at','for'] }
+    ],
+    grammar: [
+      { question: 'I get up ___ 7 o\'clock.', options: ['at','in','on'], answer: 'at', rule: 'Предлог at с точным временем' },
+      { question: 'We go to school ___ Monday.', options: ['at','in','on'], answer: 'on', rule: 'Предлог on с днями недели' },
+      { question: 'I go to bed ___ the evening.', options: ['at','in','on'], answer: 'in', rule: 'Предлог in с частями дня' },
+      { question: 'She ___ breakfast every day.', options: ['have','has'], answer: 'has', rule: 'Present Simple: he/she/it → глагол + s' },
+      { question: 'He ___ to school by bus.', options: ['go','goes'], answer: 'goes', rule: 'Present Simple: he/she/it → goes' },
+      { question: 'I ___ my homework every day.', options: ['do','does'], answer: 'do', rule: 'Present Simple: I → do' }
+    ],
+    grammarRules: [
+      {
+        title: 'Present Simple (распорядок дня)',
+        text: 'I / You / We / They → глагол. He / She / It → глагол + s/es.',
+        examples: [
+          { en: 'I get up at 7 o\'clock.', ru: 'Я встаю в 7 часов.' },
+          { en: 'She has breakfast at 8.', ru: 'Она завтракает в 8.' },
+          { en: 'He goes to school.', ru: 'Он ходит в школу.' }
+        ]
+      },
+      {
+        title: 'Вопросы и отрицания: Do / Does',
+        text: 'Do / Does ...? и don\'t / doesn\'t.',
+        examples: [
+          { en: 'Do you do your homework?', ru: 'Ты делаешь домашнюю работу?' },
+          { en: 'She doesn\'t go to bed late.', ru: 'Она не ложится спать поздно.' }
+        ]
+      },
+      {
+        title: 'Предлоги времени at / on / in',
+        text: 'at — точное время; on — дни недели; in — части дня и месяцы.',
+        examples: [
+          { en: 'I get up at 7 o\'clock.', ru: 'Я встаю в 7 часов.' },
+          { en: 'We go to school on Monday.', ru: 'Мы идём в школу в понедельник.' },
+          { en: 'I go to bed in the evening.', ru: 'Я ложусь спать вечером.' }
+        ]
+      },
+      {
+        title: 'Наречия частоты',
+        text: 'always (всегда), usually (обычно), sometimes (иногда), never (никогда) — перед основным глаголом.',
+        examples: [
+          { en: 'I always do my homework.', ru: 'Я всегда делаю ДЗ.' },
+          { en: 'She never gets up late.', ru: 'Она никогда не встаёт поздно.' }
+        ]
+      }
     ]
   }
 };
@@ -596,8 +1143,20 @@ const MODES = {
   pronounce: { id: 'pronounce', icon: '🎤', name: 'Голос героя', desc: 'Послушай и произнеси слово по-английски' },
   quiz:      { id: 'quiz',      icon: '🕷️', name: 'Паучье чутьё', desc: 'Выбери правильный перевод слова' },
   listening: { id: 'listening', icon: '🎧', name: 'Чуткий слух', desc: 'Послушай слово и выбери перевод' },
-  sentence:  { id: 'sentence',  icon: '🧩', name: 'Собери фразу', desc: 'Вставь пропущенное слово в предложение' }
+  sentence:  { id: 'sentence',  icon: '🧩', name: 'Собери фразу', desc: 'Вставь пропущенное слово в предложение' },
+  grammar:   { id: 'grammar',   icon: '🧠', name: 'Грамматика', desc: 'Сначала правила, потом тренажёр' }
 };
+
+const MAP_NODES = [
+  { id: 'm1', x: 55,  y: 55 },
+  { id: 'm2', x: 150, y: 45 },
+  { id: 'm3', x: 245, y: 55 },
+  { id: 'm4', x: 340, y: 80 },
+  { id: 'm5', x: 335, y: 175 },
+  { id: 'm6', x: 240, y: 200 },
+  { id: 'm7', x: 145, y: 195 },
+  { id: 'm8', x: 55,  y: 165 }
+];
 
 const LEVELS = [
   { min: 0,    name: 'Новичок',         icon: '🕷️' },
@@ -615,7 +1174,7 @@ function todayStr() {
 function emptyProgress() {
   const p = {};
   for (const m of Object.keys(CURRICULUM)) {
-    p[m] = { pronounce: [], quiz: [], listening: [], sentence: [] };
+    p[m] = { pronounce: [], quiz: [], listening: [], sentence: [], grammar: [], boss: [] };
   }
   return p;
 }
@@ -628,14 +1187,15 @@ const state = {
   progress: emptyProgress(),
   daily: { date: todayStr(), xp: 0, daysStreak: 0, lastDoneDate: null },
   activeModule: 'm1',
-  screen: 'home',
-  game: null
+  screen: 'home', // 'home' | 'game' | 'rules'
+  game: null,
+  rulesModuleId: 'm1',
+  rulesFromGame: false
 };
 
 function loadState() {
-  // Пробуем загрузить v3, если нет — переносим xp/badges из v2
   try {
-    const raw = localStorage.getItem('spiderTrainerV3');
+    const raw = localStorage.getItem('spiderTrainerV6');
     if (raw) {
       const s = JSON.parse(raw);
       state.xp = s.xp || 0;
@@ -648,36 +1208,40 @@ function loadState() {
               state.progress[m][mode] = s.progress[m][mode];
             }
           }
+          if (Array.isArray(s.progress[m]?.boss)) {
+            state.progress[m].boss = s.progress[m].boss;
+          }
         }
       }
       if (s.daily) state.daily = { ...state.daily, ...s.daily };
-      // Сброс дневного счётчика, если наступил новый день
       if (state.daily.date !== todayStr()) {
         state.daily.date = todayStr();
         state.daily.xp = 0;
       }
       return;
     }
-    const old = localStorage.getItem('spiderTrainerV2');
+    // Миграция из v5
+    const old = localStorage.getItem('spiderTrainerV5');
     if (old) {
       const s = JSON.parse(old);
       state.xp = s.xp || 0;
       state.bestStreak = s.bestStreak || 0;
       state.badges = new Set(s.badges || []);
       if (s.progress) {
-        for (const m of ['m1','m2']) {
-          for (const mode of ['pronounce','quiz','sentence']) {
+        for (const m of Object.keys(CURRICULUM)) {
+          for (const mode of ['pronounce','quiz','listening','sentence','grammar']) {
             if (Array.isArray(s.progress[m]?.[mode])) {
               state.progress[m][mode] = s.progress[m][mode];
             }
           }
         }
       }
+      if (s.daily) state.daily = { ...state.daily, ...s.daily };
     }
   } catch(e) {}
 }
 function saveState() {
-  localStorage.setItem('spiderTrainerV3', JSON.stringify({
+  localStorage.setItem('spiderTrainerV6', JSON.stringify({
     xp: state.xp,
     bestStreak: state.bestStreak,
     badges: [...state.badges],
@@ -698,13 +1262,29 @@ const els = {
   dailyStatusText: $('dailyStatusText'),
   dailyBar: $('dailyBar'),
   screenHome: $('screenHome'),
+  screenRules: $('screenRules'),
   screenGame: $('screenGame'),
-  moduleTabs: $('moduleTabs'),
+  mapContainer: $('mapContainer'),
+  mapCounter: $('mapCounter'),
+  districtHero: $('districtHero'),
+  districtName: $('districtName'),
+  districtSub: $('districtSub'),
+  districtPct: $('districtPct'),
   missionList: $('missionList'),
   resetLink: $('resetLink'),
+  btnRulesBack: $('btnRulesBack'),
+  rulesTitle: $('rulesTitle'),
+  rulesHeroAvatar: $('rulesHeroAvatar'),
+  rulesHeroSpeech: $('rulesHeroSpeech'),
+  rulesList: $('rulesList'),
+  btnStartGrammarTrainer: $('btnStartGrammarTrainer'),
   btnBack: $('btnBack'),
+  btnOpenRules: $('btnOpenRules'),
   gameModeTitle: $('gameModeTitle'),
+  miniProgressWrap: $('miniProgressWrap'),
   miniProgress: $('miniProgress'),
+  gameCard: $('gameCard'),
+  bossStage: $('bossStage'),
   gameHeroRow: $('gameHeroRow'),
   taskArea: $('taskArea'),
   feedback: $('feedback'),
@@ -712,12 +1292,26 @@ const els = {
   statusText: $('statusText')
 };
 
-/* Вставляем SVG-героя в шапку и игровой экран */
+/* ================= SVG-ГЕРОИ ================= */
 function createHeroSvg(mood = 'idle', extraClass = '') {
   const tpl = document.getElementById('heroSvgTemplate');
   const node = tpl.content.firstElementChild.cloneNode(true);
   node.setAttribute('data-mood', mood);
   node.classList.add(...['hero-mood-' + mood, extraClass].filter(Boolean));
+  return node;
+}
+function createHeroFullSvg(mood = 'idle') {
+  const tpl = document.getElementById('heroFullTemplate');
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  node.setAttribute('data-mood', mood);
+  node.classList.add('hero-mood-' + mood);
+  return node;
+}
+function createBossSvg(mood = 'idle') {
+  const tpl = document.getElementById('bossSvgTemplate');
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  node.setAttribute('data-mood', mood);
+  node.classList.add('hero-mood-' + mood);
   return node;
 }
 function setHeaderAvatar(mood = 'idle') {
@@ -728,11 +1322,19 @@ function setHeaderAvatar(mood = 'idle') {
   els.headerAvatar.appendChild(svg);
 }
 function setGameHeroMood(mood = 'idle') {
+  if (state.game && state.game.mode === 'boss') {
+    const heroNode = document.getElementById('bossHeroAvatar');
+    if (heroNode) {
+      heroNode.innerHTML = '';
+      heroNode.appendChild(createHeroFullSvg(mood));
+    }
+    return;
+  }
   els.gameHeroRow.innerHTML = '';
-  els.gameHeroRow.appendChild(createHeroSvg(mood));
+  els.gameHeroRow.appendChild(createHeroFullSvg(mood));
 }
 
-/* ================= ЗВУК (Web Audio) ================= */
+/* ================= ЗВУК ================= */
 let audioCtx = null;
 function ensureAudio() {
   if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
@@ -754,6 +1356,7 @@ function playTone(freq, dur = 0.12, type = 'sine', delay = 0, vol = 0.15) {
 }
 function sfxCorrect() { ensureAudio(); playTone(660, 0.1, 'sine', 0); playTone(880, 0.16, 'sine', 0.1); }
 function sfxWrong()   { ensureAudio(); playTone(220, 0.2, 'triangle', 0, 0.12); }
+function sfxHit()     { ensureAudio(); playTone(440, 0.08, 'square', 0, 0.14); playTone(300, 0.14, 'sawtooth', 0.06, 0.12); }
 function sfxLevelUp() { ensureAudio(); [523,659,784,1046].forEach((f,i)=>playTone(f,0.15,'sine',i*0.1)); }
 
 /* ================= ОЗВУЧКА ================= */
@@ -832,6 +1435,153 @@ function shuffle(arr) {
   return a;
 }
 
+/* ================= ПРОГРЕСС РАЙОНОВ ================= */
+function getRegularCleared(modId) {
+  const mod = CURRICULUM[modId];
+  if (state.progress[modId].pronounce.length < mod.vocab.length) return false;
+  if (state.progress[modId].quiz.length < mod.vocab.length) return false;
+  if (state.progress[modId].listening.length < mod.vocab.length) return false;
+  if (state.progress[modId].sentence.length < mod.sentences.length) return false;
+  if (state.progress[modId].grammar.length < mod.grammar.length) return false;
+  return true;
+}
+function getModuleStats(modId) {
+  const mod = CURRICULUM[modId];
+  const regularTotal =
+    mod.vocab.length * 3 +
+    mod.sentences.length +
+    mod.grammar.length;
+  let regularDone = 0;
+  for (const mode of Object.keys(MODES)) {
+    regularDone += state.progress[modId][mode].length;
+  }
+  const bossCleared = state.progress[modId].boss && state.progress[modId].boss.length > 0;
+  const total = regularTotal + 1;
+  const done = regularDone + (bossCleared ? 1 : 0);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  return { total, done, regularTotal, regularDone, pct, cleared: done >= total, bossCleared };
+}
+function getClearedCount() {
+  let c = 0;
+  for (const modId of Object.keys(CURRICULUM)) {
+    if (getModuleStats(modId).cleared) c++;
+  }
+  return c;
+}
+
+window.selectModule = function(modId) {
+  ensureAudio();
+  if (!CURRICULUM[modId]) return;
+  state.activeModule = modId;
+  renderMap();
+  renderDistrictBanner();
+  renderMissions();
+};
+
+/* ================= КАРТА ================= */
+function renderMap() {
+  const cleared = getClearedCount();
+  els.mapCounter.textContent = cleared >= 8
+    ? '🏆 Весь город очищен!'
+    : `Очищено ${cleared} / 8`;
+
+  const pathD = MAP_NODES.map((n, i) => `${i === 0 ? 'M' : 'L'} ${n.x} ${n.y}`).join(' ');
+  const R_RING = 28;
+  const CIRC = 2 * Math.PI * R_RING;
+
+  let nodesHtml = '';
+  let activeNode = null;
+
+  MAP_NODES.forEach(n => {
+    const mod = CURRICULUM[n.id];
+    const stats = getModuleStats(n.id);
+    const isActive = state.activeModule === n.id;
+    if (isActive) activeNode = n;
+
+    const offset = CIRC * (1 - stats.pct / 100);
+    const isCleared = stats.cleared;
+    const bodyFill = isCleared ? '#e62429' : (stats.pct > 0 ? '#1e3a7a' : '#16213e');
+    const ringStroke = isCleared ? '#ffd700' : (isActive ? '#ffd700' : '#0d47a1');
+    const glowStroke = isActive ? '#ffd700' : (isCleared ? '#ffd700' : 'transparent');
+
+    nodesHtml += `
+      <g class="map-node ${isActive ? 'active' : ''}" onclick="selectModule('${n.id}')">
+        <title>${mod.title} (${stats.pct}%)</title>
+        <circle cx="${n.x}" cy="${n.y}" r="36" fill="transparent"/>
+        <circle class="node-glow" cx="${n.x}" cy="${n.y}" r="33"
+          fill="none" stroke="${glowStroke}" stroke-width="${isActive ? 3 : 1.5}"
+          opacity="${isActive ? 0.9 : (isCleared ? 0.55 : 0)}" filter="url(#glowActive)"/>
+        <circle cx="${n.x}" cy="${n.y}" r="${R_RING}"
+          fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4.5"/>
+        <circle cx="${n.x}" cy="${n.y}" r="${R_RING}"
+          fill="none" stroke="${ringStroke}" stroke-width="4.5"
+          stroke-linecap="round"
+          stroke-dasharray="${CIRC.toFixed(1)}"
+          stroke-dashoffset="${offset.toFixed(1)}"
+          transform="rotate(-90 ${n.x} ${n.y})"/>
+        <circle class="node-body" cx="${n.x}" cy="${n.y}" r="21"
+          fill="${bodyFill}" stroke="${isActive ? '#ffd700' : 'rgba(255,255,255,0.25)'}"
+          stroke-width="${isActive ? 2.5 : 1.5}"/>
+        <text x="${n.x}" y="${n.y + 6}" text-anchor="middle" font-size="19">${mod.icon}</text>
+        <text x="${n.x}" y="${n.y + 42}" text-anchor="middle"
+          font-size="10.5" font-weight="bold"
+          fill="${isActive ? '#ffd700' : (isCleared ? '#ffd700' : 'rgba(255,255,255,0.8)')}">${mod.short}</text>
+        ${isCleared ? `<text x="${n.x + 18}" y="${n.y - 14}" font-size="14" text-anchor="middle">⭐</text>` : ''}
+      </g>
+    `;
+  });
+
+  let spiderHtml = '';
+  if (activeNode) {
+    const sx = activeNode.x + 22;
+    const sy = activeNode.y - 24;
+    spiderHtml = `
+      <g class="spider-marker" transform="translate(${sx}, ${sy})">
+        <circle cx="0" cy="0" r="8" fill="#e62429" stroke="#ffd700" stroke-width="1.5"/>
+        <text x="0" y="3.5" text-anchor="middle" font-size="10">🕷️</text>
+      </g>
+    `;
+  }
+
+  els.mapContainer.innerHTML = `
+    <svg class="map-svg" viewBox="0 0 400 265" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="cityBg" cx="50%" cy="40%" r="70%">
+          <stop offset="0%" stop-color="#1f2b4d"/>
+          <stop offset="100%" stop-color="#0b1021"/>
+        </radialGradient>
+        <filter id="glowActive" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+      </defs>
+      <rect x="0" y="0" width="400" height="265" rx="12" fill="url(#cityBg)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+      <g stroke="rgba(255,255,255,0.06)" stroke-width="1" fill="none">
+        <path d="M0 95 Q200 130 400 90"/>
+        <path d="M200 0 Q185 130 225 265"/>
+        <path d="M80 0 Q120 130 70 265"/>
+        <path d="M320 0 Q280 130 330 265"/>
+        <path d="M0 190 Q190 110 400 185"/>
+        <path d="M40 30 Q210 60 370 30"/>
+      </g>
+      <path d="M0 265 L0 232 L24 232 L24 212 L48 212 L48 238 L82 238 L82 204 L112 204 L112 228 L148 228 L148 198 L188 198 L188 222 L228 222 L228 194 L268 194 L268 218 L308 218 L308 190 L348 190 L348 226 L378 226 L378 208 L400 208 L400 265 Z"
+        fill="#0d152b" opacity="0.85"/>
+      <path d="${pathD}" fill="none" stroke="rgba(255,215,0,0.28)"
+        stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round" stroke-linejoin="round"/>
+      ${activeNode ? `
+        <g stroke="rgba(230,36,41,0.22)" stroke-width="1.2" fill="none">
+          <line x1="${activeNode.x}" y1="${activeNode.y}" x2="0" y2="0"/>
+          <line x1="${activeNode.x}" y1="${activeNode.y}" x2="400" y2="0"/>
+          <line x1="${activeNode.x}" y1="${activeNode.y}" x2="0" y2="265"/>
+          <line x1="${activeNode.x}" y1="${activeNode.y}" x2="400" y2="265"/>
+        </g>
+      ` : ''}
+      ${nodesHtml}
+      ${spiderHtml}
+    </svg>
+  `;
+}
+
 /* ================= УРОВНИ, XP, ПАТРУЛЬ ================= */
 const DAILY_GOAL = 60;
 
@@ -851,7 +1601,6 @@ function addXP(amount) {
   const before = getLevelInfo(state.xp).index;
   state.xp += amount;
 
-  // Дневной патруль
   const today = todayStr();
   if (state.daily.date !== today) {
     state.daily.date = today;
@@ -861,7 +1610,6 @@ function addXP(amount) {
   state.daily.xp += amount;
 
   if (prevDaily < DAILY_GOAL && state.daily.xp >= DAILY_GOAL) {
-    // Цель дня достигнута
     const yesterday = new Date(Date.now() - 86400000);
     const yStr = yesterday.getFullYear() + '-' + String(yesterday.getMonth()+1).padStart(2,'0') + '-' + String(yesterday.getDate()).padStart(2,'0');
     if (state.daily.lastDoneDate === yStr) state.daily.daysStreak = (state.daily.daysStreak || 0) + 1;
@@ -895,7 +1643,6 @@ function updateHeaderUI(bump = false) {
     els.xpDisplay.classList.add('bump');
   }
 
-  // Дневной патруль UI
   if (state.daily.date !== todayStr()) {
     state.daily.date = todayStr();
     state.daily.xp = 0;
@@ -916,27 +1663,29 @@ function awardBadge(id, text) {
 }
 
 /* ================= ШТАБ ================= */
-function renderHome() {
-  // Вкладки 8 модулей
-  els.moduleTabs.innerHTML = '';
-  Object.values(CURRICULUM).forEach(mod => {
-    const btn = document.createElement('button');
-    btn.className = 'module-tab' + (state.activeModule === mod.id ? ' active' : '');
-    btn.innerHTML = `${mod.icon}<br>${mod.short}`;
-    btn.title = mod.title;
-    btn.addEventListener('click', () => {
-      ensureAudio();
-      state.activeModule = mod.id;
-      renderHome();
-    });
-    els.moduleTabs.appendChild(btn);
-  });
+function renderDistrictBanner() {
+  const mod = CURRICULUM[state.activeModule];
+  const stats = getModuleStats(mod.id);
 
+  els.districtHero.innerHTML = '';
+  els.districtHero.appendChild(createHeroFullSvg(stats.cleared ? 'victory' : 'idle'));
+
+  els.districtName.textContent = `${mod.icon} ${mod.title}`;
+  els.districtSub.textContent = stats.cleared
+    ? '🏆 Район и Босс полностью очищены!'
+    : `Освоено ${stats.done} из ${stats.total} заданий`;
+  els.districtPct.textContent = stats.cleared ? '✅ 100%' : stats.pct + '%';
+}
+
+function renderMissions() {
   const mod = CURRICULUM[state.activeModule];
   els.missionList.innerHTML = '';
 
   Object.values(MODES).forEach(mode => {
-    const total = (mode.id === 'sentence') ? mod.sentences.length : mod.vocab.length;
+    let total;
+    if (mode.id === 'sentence') total = mod.sentences.length;
+    else if (mode.id === 'grammar') total = mod.grammar.length;
+    else total = mod.vocab.length;
     const done = state.progress[mod.id][mode.id].length;
 
     const card = document.createElement('div');
@@ -953,26 +1702,143 @@ function renderHome() {
     `;
     card.addEventListener('click', () => {
       ensureAudio();
-      startGame(mod.id, mode.id);
+      if (mode.id === 'grammar') {
+        openGrammarRules(mod.id, false);
+      } else {
+        startGame(mod.id, mode.id);
+      }
     });
     els.missionList.appendChild(card);
   });
+
+  // Карточка Босса
+  const bossCleared = state.progress[mod.id].boss && state.progress[mod.id].boss.length > 0;
+  const bossCard = document.createElement('div');
+  bossCard.className = 'mission-card boss-card';
+  bossCard.innerHTML = `
+    <div class="mission-left">
+      <div class="mission-icon">👹</div>
+      <div>
+        <div class="mission-name">Босс района: ${mod.bossName}</div>
+        <div class="mission-desc">8 HP у босса · 3 сердца у героя · +50 XP за победу</div>
+      </div>
+    </div>
+    <div class="mission-progress">${bossCleared ? '🏆 Побеждён' : '▶ Сразиться'}</div>
+  `;
+  bossCard.addEventListener('click', () => {
+    ensureAudio();
+    tryStartBoss(mod.id);
+  });
+  els.missionList.appendChild(bossCard);
+}
+
+function renderHome() {
+  renderMap();
+  renderDistrictBanner();
+  renderMissions();
 }
 
 els.resetLink.addEventListener('click', () => {
-  if (!confirm('Сбросить прогресс по этому модулю? XP останется.')) return;
+  if (!confirm('Сбросить прогресс по этому району (включая Босса)? XP останется.')) return;
   const m = state.activeModule;
-  state.progress[m] = { pronounce: [], quiz: [], listening: [], sentence: [] };
+  state.progress[m] = { pronounce: [], quiz: [], listening: [], sentence: [], grammar: [], boss: [] };
   saveState();
   renderHome();
 });
 
-/* ================= ИГРА ================= */
+/* ================= ЭКРАН ПРАВИЛ ГРАММАТИКИ ================= */
+function openGrammarRules(moduleId, fromGame = false) {
+  const mod = CURRICULUM[moduleId];
+  state.rulesModuleId = moduleId;
+  state.rulesFromGame = fromGame;
+  state.screen = 'rules';
+
+  els.screenHome.classList.add('hidden');
+  els.screenGame.classList.add('hidden');
+  els.screenRules.classList.remove('hidden');
+
+  els.rulesTitle.textContent = `📖 Грамматика · ${mod.short}`;
+  els.rulesHeroAvatar.innerHTML = '';
+  els.rulesHeroAvatar.appendChild(createHeroFullSvg('listening'));
+  els.rulesHeroSpeech.textContent = fromGame
+    ? 'Подсмотри правило и возвращайся в бой, герой!'
+    : `Изучи правила модуля «${mod.title}», а потом переходи к тренажёру!`;
+
+  els.rulesList.innerHTML = '';
+  (mod.grammarRules || []).forEach(rule => {
+    const card = document.createElement('div');
+    card.className = 'rule-card';
+
+    let examplesHtml = '';
+    (rule.examples || []).forEach((ex, idx) => {
+      examplesHtml += `
+        <div class="rule-example">
+          <div>
+            <div class="rule-ex-en">${ex.en}</div>
+            <div class="rule-ex-ru">${ex.ru}</div>
+          </div>
+          <button class="btn-mini-listen" data-speak="${ex.en.replace(/"/g, '&quot;')}">🔊</button>
+        </div>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="rule-title">${rule.title}</div>
+      <div class="rule-text">${rule.text}</div>
+      ${examplesHtml}
+    `;
+    els.rulesList.appendChild(card);
+  });
+
+  els.rulesList.querySelectorAll('.btn-mini-listen').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ensureAudio();
+      speak(btn.getAttribute('data-speak'));
+    });
+  });
+
+  els.btnRulesBack.textContent = fromGame ? '← К тренажёру' : '← В штаб';
+  els.btnStartGrammarTrainer.textContent = fromGame
+    ? '🎯 Вернуться к тренажёру →'
+    : '🎯 Перейти к тренажёру →';
+
+  els.statusText.textContent = '💡 Прочитай правила и нажми кнопку внизу, чтобы начать тренировку.';
+}
+
+els.btnRulesBack.addEventListener('click', () => {
+  if (state.rulesFromGame && state.game && state.game.mode === 'grammar') {
+    returnToGrammarGame();
+  } else {
+    goHome();
+  }
+});
+
+els.btnStartGrammarTrainer.addEventListener('click', () => {
+  ensureAudio();
+  if (state.rulesFromGame && state.game && state.game.mode === 'grammar') {
+    returnToGrammarGame();
+  } else {
+    startGame(state.rulesModuleId, 'grammar');
+  }
+});
+
+function returnToGrammarGame() {
+  state.screen = 'game';
+  els.screenRules.classList.add('hidden');
+  els.screenHome.classList.add('hidden');
+  els.screenGame.classList.remove('hidden');
+  els.statusText.textContent = '💡 Выбери правильную грамматическую форму.';
+}
+
+/* ================= ИГРА (ОБЫЧНЫЕ РЕЖИМЫ) ================= */
 function startGame(moduleId, mode) {
   const mod = CURRICULUM[moduleId];
-  const items = (mode === 'sentence') ? mod.sentences : mod.vocab;
-  const completedSet = new Set(state.progress[moduleId][mode]);
+  let items;
+  if (mode === 'sentence') items = mod.sentences;
+  else if (mode === 'grammar') items = mod.grammar;
+  else items = mod.vocab;
 
+  const completedSet = new Set(state.progress[moduleId][mode]);
   const todoIndices = [];
   items.forEach((_, i) => { if (!completedSet.has(i)) todoIndices.push(i); });
 
@@ -996,13 +1862,20 @@ function startGame(moduleId, mode) {
 
   state.screen = 'game';
   els.screenHome.classList.add('hidden');
+  els.screenRules.classList.add('hidden');
   els.screenGame.classList.remove('hidden');
+
+  els.miniProgressWrap.classList.remove('hidden');
+  els.bossStage.classList.add('hidden');
+  els.gameHeroRow.classList.remove('hidden');
+  els.btnOpenRules.classList.toggle('hidden', mode !== 'grammar');
+
   els.gameModeTitle.textContent = `${mod.title} · ${MODES[mode].name}`;
-  els.statusText.textContent = mode === 'pronounce'
-    ? '💡 Нажми «Послушать», затем «Скажи» и произнеси слово.'
-    : (mode === 'listening'
-      ? '💡 Нажми «Послушать» и выбери, что это значит.'
-      : '💡 Выбери правильный вариант.');
+  els.statusText.textContent =
+    mode === 'pronounce' ? '💡 Нажми «Послушать», затем «Скажи» и произнеси слово.' :
+    mode === 'listening' ? '💡 Нажми «Послушать» и выбери, что это значит.' :
+    mode === 'grammar' ? '💡 Выбери правильную грамматическую форму.' :
+    '💡 Выбери правильный вариант.';
 
   updateMiniProgress();
   nextQuestion();
@@ -1010,21 +1883,9 @@ function startGame(moduleId, mode) {
 
 function updateMiniProgress() {
   const g = state.game;
-  if (!g) return;
+  if (!g || g.mode === 'boss') return;
   const done = state.progress[g.moduleId][g.mode].length;
   els.miniProgress.style.width = Math.min(100, Math.round((done / g.totalOriginal) * 100)) + '%';
-}
-
-function goHome() {
-  cleanupRecognition();
-  if (state.game && state.game.pendingTimer) clearTimeout(state.game.pendingTimer);
-  state.game = null;
-  state.screen = 'home';
-  els.screenGame.classList.add('hidden');
-  els.screenHome.classList.remove('hidden');
-  els.statusText.textContent = '';
-  updateHeaderUI();
-  renderHome();
 }
 
 function cleanupRecognition() {
@@ -1032,16 +1893,31 @@ function cleanupRecognition() {
   if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch(e) {} }
 }
 
+function goHome() {
+  cleanupRecognition();
+  if (state.game && state.game.pendingTimer) clearTimeout(state.game.pendingTimer);
+  state.game = null;
+  state.rulesFromGame = false;
+  state.screen = 'home';
+  els.screenGame.classList.add('hidden');
+  els.screenRules.classList.add('hidden');
+  els.screenHome.classList.remove('hidden');
+  els.statusText.textContent = '';
+  updateHeaderUI();
+  renderHome();
+}
+
 els.btnBack.addEventListener('click', goHome);
+els.btnOpenRules.addEventListener('click', () => {
+  if (state.game && state.game.mode === 'grammar') {
+    openGrammarRules(state.game.moduleId, true);
+  }
+});
 
 function nextQuestion() {
   const g = state.game;
   if (!g) return;
-
-  if (g.queuePos >= g.queue.length) {
-    finishMode();
-    return;
-  }
+  if (g.queuePos >= g.queue.length) { finishMode(); return; }
 
   g.busy = false;
   const itemIndex = g.queue[g.queuePos];
@@ -1051,11 +1927,12 @@ function nextQuestion() {
   else if (g.mode === 'quiz') renderQuiz(itemIndex);
   else if (g.mode === 'listening') renderListening(itemIndex);
   else if (g.mode === 'sentence') renderSentence(itemIndex);
+  else if (g.mode === 'grammar') renderGrammar(itemIndex);
 }
 
 function advanceQueue(isCorrect, itemIndex) {
   const g = state.game;
-  if (!g) return;
+  if (!g || g.mode === 'boss') return;
 
   if (isCorrect) {
     if (!state.progress[g.moduleId][g.mode].includes(itemIndex)) {
@@ -1086,14 +1963,459 @@ function finishMode() {
   els.taskArea.innerHTML = `
     <div class="word-display">🏆 Победа!</div>
     <div class="translation">Ты освоил все задания этого режима!</div>
+    <div class="buttons">
+      <button class="main-btn btn-listen" id="btnFinishHome">← В штаб</button>
+    </div>
   `;
   setFeedback('🕷️ Человек-паук гордится тобой! Возвращайся в штаб за новыми миссиями.', 'ok');
   els.miniProgress.style.width = '100%';
+  const btnHome = document.getElementById('btnFinishHome');
+  if (btnHome) btnHome.addEventListener('click', goHome);
 
   awardBadge('mode_' + g.moduleId + '_' + g.mode, '🏅 Режим пройден: ' + MODES[g.mode].name + '!');
-  if (state.progress[g.moduleId][g.mode].length >= g.totalOriginal) {
-    awardBadge('module_' + g.moduleId + '_' + g.mode + '_all', '🕸️ Паутина сплетена полностью!');
+
+  const stats = getModuleStats(g.moduleId);
+  if (stats.cleared) {
+    awardBadge('district_cleared_' + g.moduleId,
+      `🏙️ Район очищен: ${CURRICULUM[g.moduleId].title}!`);
   }
+  if (getClearedCount() >= 8) {
+    awardBadge('city_cleared', '🏙️ Весь город очищен! Ты — Защитник Города!');
+  }
+}
+
+/* ================= БОСС РАЙОНА ================= */
+function tryStartBoss(moduleId) {
+  const mod = CURRICULUM[moduleId];
+  const regularDone = getRegularCleared(moduleId);
+  if (!regularDone) {
+    const ok = confirm(`👹 Босс «${mod.bossName}» очень силён!\nРекомендуем сначала пройти 5 обучающих миссий района.\n\nВсё равно начать битву?`);
+    if (!ok) return;
+  }
+  startBoss(moduleId);
+}
+
+function startBoss(moduleId) {
+  cleanupRecognition();
+  const mod = CURRICULUM[moduleId];
+
+  // Собираем 8 смешанных заданий: 2 quiz, 2 listening, 2 sentence, 2 grammar
+  const vShuffled = shuffle(mod.vocab.map((v, i) => ({ ...v, _idx: i })));
+  const sShuffled = shuffle(mod.sentences.map((s, i) => ({ ...s, _idx: i })));
+  const gShuffled = shuffle(mod.grammar.map((gr, i) => ({ ...gr, _idx: i })));
+
+  const tasks = [
+    { type: 'quiz',      data: vShuffled[0] },
+    { type: 'quiz',      data: vShuffled[1] },
+    { type: 'listening', data: vShuffled[2] },
+    { type: 'listening', data: vShuffled[3] },
+    { type: 'sentence',  data: sShuffled[0] },
+    { type: 'sentence',  data: sShuffled[1] },
+    { type: 'grammar',   data: gShuffled[0] },
+    { type: 'grammar',   data: gShuffled[1] }
+  ];
+  const queue = shuffle(tasks);
+
+  state.game = {
+    moduleId,
+    mode: 'boss',
+    bossName: mod.bossName,
+    bossHp: 8,
+    bossMaxHp: 8,
+    heroHearts: 3,
+    heroMaxHearts: 3,
+    queue,
+    queuePos: 0,
+    busy: false,
+    pendingTimer: null,
+    totalOriginal: 8
+  };
+
+  state.screen = 'game';
+  els.screenHome.classList.add('hidden');
+  els.screenRules.classList.add('hidden');
+  els.screenGame.classList.remove('hidden');
+
+  els.miniProgressWrap.classList.add('hidden');
+  els.btnOpenRules.classList.add('hidden');
+  els.gameHeroRow.classList.add('hidden');
+  els.bossStage.classList.remove('hidden');
+
+  els.gameModeTitle.textContent = `👹 Босс: ${mod.bossName}`;
+  els.statusText.textContent = '💡 Побеждай босса правильными ответами! У тебя 3 сердца.';
+
+  renderBossStage();
+  renderBossTask();
+}
+
+function renderBossStage() {
+  const g = state.game;
+  if (!g || g.mode !== 'boss') return;
+  const mod = CURRICULUM[g.moduleId];
+
+  els.bossStage.innerHTML = `
+    <div class="boss-fighter">
+      <div id="bossHeroAvatar"></div>
+      <div class="hero-hearts" id="bossHeroHearts"></div>
+    </div>
+    <div class="boss-vs">VS</div>
+    <div class="boss-fighter">
+      <div id="bossAvatar"></div>
+      <div class="boss-name-small">${mod.bossName}</div>
+      <div class="boss-hp-wrap"><div class="boss-hp-bar" id="bossHpBar"></div></div>
+      <div class="boss-hp-text" id="bossHpText"></div>
+    </div>
+  `;
+
+  const heroNode = document.getElementById('bossHeroAvatar');
+  heroNode.innerHTML = '';
+  heroNode.appendChild(createHeroFullSvg('boss'));
+
+  const bossNode = document.getElementById('bossAvatar');
+  bossNode.innerHTML = '';
+  bossNode.appendChild(createBossSvg('idle'));
+
+  updateBossUI();
+}
+
+function updateBossUI() {
+  const g = state.game;
+  if (!g || g.mode !== 'boss') return;
+
+  const heartsEl = document.getElementById('bossHeroHearts');
+  if (heartsEl) {
+    const full = Math.max(0, g.heroHearts);
+    heartsEl.textContent = '❤️'.repeat(full) + '🖤'.repeat(Math.max(0, g.heroMaxHearts - full));
+  }
+  const hpBar = document.getElementById('bossHpBar');
+  const hpText = document.getElementById('bossHpText');
+  if (hpBar) hpBar.style.width = Math.max(0, Math.round((g.bossHp / g.bossMaxHp) * 100)) + '%';
+  if (hpText) hpText.textContent = `HP: ${Math.max(0, g.bossHp)} / ${g.bossMaxHp}`;
+}
+
+function setBossMood(mood) {
+  const bossNode = document.getElementById('bossAvatar');
+  if (!bossNode) return;
+  bossNode.innerHTML = '';
+  bossNode.appendChild(createBossSvg(mood));
+}
+
+function refillBossQueueIfNeeded() {
+  const g = state.game;
+  if (!g) return;
+  if (g.queuePos >= g.queue.length) {
+    // Если очередь закончилась, а босс ещё жив — добавляем ещё задания
+    const mod = CURRICULUM[g.moduleId];
+    const vShuffled = shuffle(mod.vocab.map((v, i) => ({ ...v, _idx: i })));
+    const sShuffled = shuffle(mod.sentences.map((s, i) => ({ ...s, _idx: i })));
+    const gShuffled = shuffle(mod.grammar.map((gr, i) => ({ ...gr, _idx: i })));
+    g.queue = shuffle([
+      { type: 'quiz', data: vShuffled[0] },
+      { type: 'listening', data: vShuffled[1] },
+      { type: 'sentence', data: sShuffled[0] },
+      { type: 'grammar', data: gShuffled[0] }
+    ]);
+    g.queuePos = 0;
+  }
+}
+
+function renderBossTask() {
+  const g = state.game;
+  if (!g || g.mode !== 'boss') return;
+
+  if (g.bossHp <= 0) { bossVictory(); return; }
+  if (g.heroHearts <= 0) { bossDefeat(); return; }
+
+  refillBossQueueIfNeeded();
+  const task = g.queue[g.queuePos];
+  g.busy = false;
+  g.currentTask = task;
+  updateBossUI();
+  setGameHeroMood('boss');
+  setBossMood('idle');
+
+  if (task.type === 'quiz') {
+    const item = task.data;
+    const others = CURRICULUM[g.moduleId].vocab.map((v, i) => ({ ...v, idx: i })).filter(v => v.idx !== item._idx);
+    const wrongs = shuffle(others).slice(0, 3);
+    const options = shuffle([item, ...wrongs]);
+
+    els.taskArea.innerHTML = `
+      <div class="word-display">${item.emoji} ${item.word}</div>
+      <div class="translation">Как переводится это слово?</div>
+      <div class="options-grid" id="optionsGrid"></div>
+    `;
+    setFeedback('💥 Ответь верно — и нанесёшь удар боссу!', 'info');
+    setTimeout(() => { if (state.game && state.game.mode === 'boss') speak(item.word); }, 150);
+
+    const grid = document.getElementById('optionsGrid');
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="opt-emoji">${opt.emoji}</span><span>${opt.translation}</span>`;
+      btn.addEventListener('click', () => {
+        if (g.busy) return;
+        g.busy = true;
+        grid.querySelectorAll('button').forEach(b => b.disabled = true);
+        if (opt.translation === item.translation) {
+          btn.classList.add('correct');
+          bossCorrect(`✅ Верно! ${item.word} — ${item.translation}`, 15);
+        } else {
+          btn.classList.add('wrong');
+          grid.querySelectorAll('button').forEach(b => {
+            if (b.textContent.includes(item.translation)) b.classList.add('correct');
+          });
+          bossWrong(`❌ Неверно. Правильный перевод: ${item.translation}`);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+  else if (task.type === 'listening') {
+    const item = task.data;
+    const others = CURRICULUM[g.moduleId].vocab.map((v, i) => ({ ...v, idx: i })).filter(v => v.idx !== item._idx);
+    const wrongs = shuffle(others).slice(0, 3);
+    const options = shuffle([item, ...wrongs]);
+
+    els.taskArea.innerHTML = `
+      <div class="translation" style="margin-bottom:4px;">Послушай слово и выбери перевод:</div>
+      <div class="buttons" style="margin-bottom:8px;">
+        <button class="main-btn btn-listen" id="btnListenBoss" style="max-width:260px;">🔊 Послушать</button>
+      </div>
+      <div class="options-grid" id="optionsGrid"></div>
+    `;
+    setFeedback('🎧 Слушай внимательно!', 'info');
+
+    const btnListen = document.getElementById('btnListenBoss');
+    btnListen.addEventListener('click', () => {
+      if (g.busy) return;
+      setGameHeroMood('listening');
+      speak(item.word);
+      setTimeout(() => { if (!g.busy) setGameHeroMood('boss'); }, 1000);
+    });
+
+    setTimeout(() => {
+      if (state.game && state.game.mode === 'boss' && state.game.currentTask === task) {
+        setGameHeroMood('listening');
+        speak(item.word);
+        setTimeout(() => { if (!g.busy) setGameHeroMood('boss'); }, 1000);
+      }
+    }, 220);
+
+    const grid = document.getElementById('optionsGrid');
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="opt-emoji">${opt.emoji}</span><span>${opt.translation}</span>`;
+      btn.addEventListener('click', () => {
+        if (g.busy) return;
+        g.busy = true;
+        grid.querySelectorAll('button').forEach(b => b.disabled = true);
+        if (opt.translation === item.translation) {
+          btn.classList.add('correct');
+          bossCorrect(`✅ Верно! Ты услышал: ${item.word} — ${item.translation}`, 15);
+        } else {
+          btn.classList.add('wrong');
+          grid.querySelectorAll('button').forEach(b => {
+            if (b.textContent.includes(item.translation)) b.classList.add('correct');
+          });
+          bossWrong(`❌ Неверно. Это было слово: ${item.word} — ${item.translation}`);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+  else if (task.type === 'sentence') {
+    const item = task.data;
+    const opts = shuffle(item.options);
+    const sentenceHtml = item.text.replace('___', '<span class="blank-word">___</span>');
+
+    els.taskArea.innerHTML = `
+      <div class="sentence-display">${sentenceHtml}</div>
+      <div class="options-grid" id="optionsGrid"></div>
+    `;
+    setFeedback('🧩 Вставь пропущенное слово!', 'info');
+
+    setTimeout(() => {
+      if (state.game && state.game.mode === 'boss') {
+        const spoken = item.text.replace('___', '...').replace(/\s+/g, ' ').trim();
+        speak(spoken, 'en-US', 0.8);
+      }
+    }, 200);
+
+    const grid = document.getElementById('optionsGrid');
+    opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if (g.busy) return;
+        g.busy = true;
+        grid.querySelectorAll('button').forEach(b => b.disabled = true);
+        if (opt === item.answer) {
+          btn.classList.add('correct');
+          const full = item.text.replace('___', item.answer);
+          bossCorrect(`✅ Верно! ${full}`, 15);
+          speak(full, 'en-US', 0.85);
+        } else {
+          btn.classList.add('wrong');
+          grid.querySelectorAll('button').forEach(b => {
+            if (b.textContent === item.answer) b.classList.add('correct');
+          });
+          bossWrong(`❌ Неверно. Нужно слово: ${item.answer}`);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+  else if (task.type === 'grammar') {
+    const item = task.data;
+    const options = shuffle(item.options);
+
+    els.taskArea.innerHTML = `
+      <div class="sentence-display">${item.question}</div>
+      <div class="options-grid" id="optionsGrid"></div>
+    `;
+    setFeedback('🧠 Выбери правильную форму!', 'info');
+
+    const grid = document.getElementById('optionsGrid');
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if (g.busy) return;
+        g.busy = true;
+        grid.querySelectorAll('button').forEach(b => b.disabled = true);
+        if (opt === item.answer) {
+          btn.classList.add('correct');
+          const full = item.question.replace('___', item.answer);
+          bossCorrect(`✅ Верно! ${full}`, 15);
+          speak(full, 'en-US', 0.85);
+        } else {
+          btn.classList.add('wrong');
+          grid.querySelectorAll('button').forEach(b => {
+            if (b.textContent === item.answer) b.classList.add('correct');
+          });
+          bossWrong(`❌ Неверно. Правильный ответ: ${item.answer}<br><small>📘 ${item.rule}</small>`);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+}
+
+function bossCorrect(message, xpGain) {
+  const g = state.game;
+  if (!g || g.mode !== 'boss') return;
+
+  state.streak++;
+  state.bestStreak = Math.max(state.bestStreak, state.streak);
+  sfxCorrect();
+  sfxHit();
+  addXP(xpGain);
+  g.bossHp = Math.max(0, g.bossHp - 1);
+  updateBossUI();
+  setGameHeroMood('happy');
+  setBossMood('hit');
+  setFeedback(`💥 Удар! Босс теряет 1 HP!<br><small>${message}</small>`, 'ok');
+
+  g.pendingTimer = setTimeout(() => {
+    g.pendingTimer = null;
+    if (g.bossHp <= 0) {
+      bossVictory();
+    } else {
+      g.queuePos++;
+      setBossMood('idle');
+      renderBossTask();
+    }
+  }, 1250);
+}
+
+function bossWrong(message) {
+  const g = state.game;
+  if (!g || g.mode !== 'boss') return;
+
+  state.streak = 0;
+  updateHeaderUI();
+  sfxWrong();
+  g.heroHearts = Math.max(0, g.heroHearts - 1);
+  updateBossUI();
+  setGameHeroMood('sad');
+  setBossMood('attack');
+  setFeedback(`💔 Босс атакует! Осталось сердец: ${g.heroHearts}<br><small>${message}</small>`, 'err');
+
+  g.pendingTimer = setTimeout(() => {
+    g.pendingTimer = null;
+    if (g.heroHearts <= 0) {
+      bossDefeat();
+    } else {
+      // переносим текущее задание в конец очереди, чтобы оно вернулось
+      const failedTask = g.queue.splice(g.queuePos, 1)[0];
+      g.queue.push(failedTask);
+      setBossMood('idle');
+      renderBossTask();
+    }
+  }, 1350);
+}
+
+function bossVictory() {
+  const g = state.game;
+  if (!g) return;
+  sfxLevelUp();
+  addXP(50);
+  setGameHeroMood('victory');
+  setBossMood('defeated');
+
+  const mod = CURRICULUM[g.moduleId];
+  if (!state.progress[g.moduleId].boss.includes(0)) {
+    state.progress[g.moduleId].boss = [0];
+    saveState();
+  }
+
+  awardBadge('boss_' + g.moduleId, `👹 Босс «${mod.bossName}» повержен!`);
+  const stats = getModuleStats(g.moduleId);
+  if (stats.cleared) {
+    awardBadge('district_cleared_' + g.moduleId, `🏙️ Район очищен: ${mod.title}!`);
+  }
+  if (getClearedCount() >= 8) {
+    awardBadge('city_cleared', '🏙️ Весь город очищен! Ты — Защитник Города!');
+  }
+
+  els.gameModeTitle.textContent = '🏆 Босс повержен!';
+  els.taskArea.innerHTML = `
+    <div class="word-display">🏆 Победа!</div>
+    <div class="translation">Босс «${mod.bossName}» побеждён! +50 XP</div>
+    <div class="buttons">
+      <button class="main-btn btn-listen" id="btnBossHome">← В штаб</button>
+    </div>
+  `;
+  setFeedback('🕷️ Невероятная победа! Район очищен от хаоса!', 'ok');
+  const btnHome = document.getElementById('btnBossHome');
+  if (btnHome) btnHome.addEventListener('click', goHome);
+}
+
+function bossDefeat() {
+  const g = state.game;
+  if (!g) return;
+  setGameHeroMood('sad');
+  setBossMood('attack');
+
+  const mod = CURRICULUM[g.moduleId];
+  els.taskArea.innerHTML = `
+    <div class="word-display">😈 Поражение</div>
+    <div class="translation">Босс «${mod.bossName}» победил в этот раз!<br>Не сдавайся, герой — попробуй ещё!</div>
+    <div class="buttons">
+      <button class="main-btn btn-boss" id="btnRetryBoss">🔄 Сразиться снова</button>
+      <button class="main-btn btn-listen" id="btnBossLoseHome">← В штаб</button>
+    </div>
+  `;
+  setFeedback('💪 Настоящие герои не сдаются! Потренируйся и возвращайся.', 'err');
+
+  const btnRetry = document.getElementById('btnRetryBoss');
+  if (btnRetry) btnRetry.addEventListener('click', () => startBoss(g.moduleId));
+  const btnHome = document.getElementById('btnBossLoseHome');
+  if (btnHome) btnHome.addEventListener('click', goHome);
 }
 
 /* ================= РЕЖИМ 1: ПРОИЗНОШЕНИЕ ================= */
@@ -1101,7 +2423,6 @@ function renderPronounce(index) {
   const g = state.game;
   const mod = CURRICULUM[g.moduleId];
   const item = mod.vocab[index];
-
   setGameHeroMood('idle');
 
   els.taskArea.innerHTML = `
@@ -1121,10 +2442,7 @@ function renderPronounce(index) {
   const btnSpeak = document.getElementById('btnSpeak');
   const btnSkip = document.getElementById('btnSkip');
 
-  btnListen.addEventListener('click', () => {
-    if (g.busy) return;
-    speak(item.word);
-  });
+  btnListen.addEventListener('click', () => { if (!g.busy) speak(item.word); });
 
   btnSkip.addEventListener('click', () => {
     if (g.busy) return;
@@ -1136,7 +2454,7 @@ function renderPronounce(index) {
 
   if (!recognizer) {
     btnSpeak.disabled = true;
-    setFeedback('❌ Микрофон не поддерживается. Используй режимы «Паучье чутьё», «Чуткий слух» или «Собери фразу».', 'err');
+    setFeedback('❌ Микрофон не поддерживается. Используй другие режимы.', 'err');
     return;
   }
 
@@ -1149,9 +2467,8 @@ function renderPronounce(index) {
     btnListen.disabled = true;
     setGameHeroMood('listening');
     setFeedback('🎤 Говори!', 'info');
-    try {
-      recognizer.start();
-    } catch(e) {
+    try { recognizer.start(); }
+    catch(e) {
       g.busy = false;
       btnSpeak.classList.remove('listening');
       btnSpeak.textContent = '🎤 Скажи!';
@@ -1190,10 +2507,9 @@ function renderPronounce(index) {
     btnSpeak.disabled = false;
     btnListen.disabled = false;
     setGameHeroMood('sad');
-
     if (event.error === 'no-speech') setFeedback('🤔 Я ничего не услышал. Попробуй ещё раз громче!', 'err');
-    else if (event.error === 'not-allowed') setFeedback('🚫 Разреши доступ к микрофону в настройках браузера.', 'err');
-    else if (event.error === 'network') setFeedback('📶 Нет связи с распознаванием. Проверь интернет.', 'err');
+    else if (event.error === 'not-allowed') setFeedback('🚫 Разреши доступ к микрофону.', 'err');
+    else if (event.error === 'network') setFeedback('📶 Нет связи с распознаванием.', 'err');
     else setFeedback('⚠️ Ошибка: ' + event.error, 'err');
   };
 
@@ -1217,9 +2533,7 @@ function renderQuiz(index) {
   const item = mod.vocab[index];
   setGameHeroMood('idle');
 
-  const others = mod.vocab
-    .map((v, i) => ({ ...v, idx: i }))
-    .filter(v => v.idx !== index);
+  const others = mod.vocab.map((v, i) => ({ ...v, idx: i })).filter(v => v.idx !== index);
   const wrongs = shuffle(others).slice(0, 3);
   const options = shuffle([item, ...wrongs]);
 
@@ -1259,23 +2573,21 @@ function renderQuiz(index) {
   });
 }
 
-/* ================= РЕЖИМ 3: ЧУТКИЙ СЛУХ (АУДИРОВАНИЕ) ================= */
+/* ================= РЕЖИМ 3: ЧУТКИЙ СЛУХ ================= */
 function renderListening(index) {
   const g = state.game;
   const mod = CURRICULUM[g.moduleId];
   const item = mod.vocab[index];
   setGameHeroMood('idle');
 
-  const others = mod.vocab
-    .map((v, i) => ({ ...v, idx: i }))
-    .filter(v => v.idx !== index);
+  const others = mod.vocab.map((v, i) => ({ ...v, idx: i })).filter(v => v.idx !== index);
   const wrongs = shuffle(others).slice(0, 3);
   const options = shuffle([item, ...wrongs]);
 
   els.taskArea.innerHTML = `
-    <div class="translation" style="margin-bottom:6px;">Послушай и выбери, что это:</div>
-    <div class="buttons" style="margin-bottom:10px;">
-      <button class="main-btn btn-listen" id="btnListen" style="max-width:280px;">🔊 Послушать снова</button>
+    <div class="translation" style="margin-bottom:5px;">Послушай и выбери, что это:</div>
+    <div class="buttons" style="margin-bottom:8px;">
+      <button class="main-btn btn-listen" id="btnListen" style="max-width:260px;">🔊 Послушать снова</button>
     </div>
     <div class="options-grid" id="optionsGrid"></div>
   `;
@@ -1286,15 +2598,14 @@ function renderListening(index) {
     if (g.busy) return;
     setGameHeroMood('listening');
     speak(item.word);
-    setTimeout(() => { if (!g.busy) setGameHeroMood('idle'); }, 1100);
+    setTimeout(() => { if (!g.busy) setGameHeroMood('idle'); }, 1000);
   });
 
-  // Автозапуск озвучки
   setTimeout(() => {
     if (state.game && state.game.currentIndex === index) {
       speak(item.word);
       setGameHeroMood('listening');
-      setTimeout(() => { if (!g.busy) setGameHeroMood('idle'); }, 1100);
+      setTimeout(() => { if (!g.busy) setGameHeroMood('idle'); }, 1000);
     }
   }, 220);
 
@@ -1373,10 +2684,53 @@ function renderSentence(index) {
   });
 }
 
-/* ================= ОБРАБОТКА ОТВЕТОВ ================= */
+/* ================= РЕЖИМ 5: ГРАММАТИКА ================= */
+function renderGrammar(index) {
+  const g = state.game;
+  const mod = CURRICULUM[g.moduleId];
+  const item = mod.grammar[index];
+  setGameHeroMood('idle');
+
+  const options = shuffle(item.options);
+
+  els.taskArea.innerHTML = `
+    <div class="sentence-display">${item.question}</div>
+    <div class="options-grid" id="optionsGrid"></div>
+  `;
+  setFeedback('Выбери правильную грамматическую форму', 'info');
+
+  const grid = document.getElementById('optionsGrid');
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if (g.busy) return;
+      g.busy = true;
+      grid.querySelectorAll('button').forEach(b => b.disabled = true);
+
+      if (opt === item.answer) {
+        btn.classList.add('correct');
+        const fullSentence = item.question.replace('___', item.answer);
+        onCorrectAnswer(item.answer, opt, `✅ Верно! ${fullSentence}`);
+        setFeedback(`✅ Верно!<br><small>${fullSentence}</small><br><small>📘 ${item.rule}</small>`, 'ok');
+        speak(fullSentence, 'en-US', 0.85);
+      } else {
+        btn.classList.add('wrong');
+        grid.querySelectorAll('button').forEach(b => {
+          if (b.textContent === item.answer) b.classList.add('correct');
+        });
+        onWrongAnswer(item.answer, opt, 0, `❌ Неверно. Правильный ответ: ${item.answer}<br><small>📘 ${item.rule}</small>`);
+      }
+    });
+    grid.appendChild(btn);
+  });
+}
+
+/* ================= ОБРАБОТКА ОТВЕТОВ (ОБЫЧНЫЕ РЕЖИМЫ) ================= */
 function onCorrectAnswer(targetWord, heard, message) {
   const g = state.game;
-  if (!g) return;
+  if (!g || g.mode === 'boss') return;
   state.streak++;
   state.bestStreak = Math.max(state.bestStreak, state.streak);
   sfxCorrect();
@@ -1398,7 +2752,7 @@ function onCorrectAnswer(targetWord, heard, message) {
 
 function onWrongAnswer(targetWord, heard, sim, customMsg) {
   const g = state.game;
-  if (!g) return;
+  if (!g || g.mode === 'boss') return;
   state.streak = 0;
   sfxWrong();
   updateHeaderUI();
@@ -1424,9 +2778,9 @@ function init() {
   updateHeaderUI();
   renderHome();
   if (!recognizer) {
-    els.statusText.textContent = '⚠️ Микрофон недоступен в этом браузере. Режимы «Паучье чутьё», «Чуткий слух» и «Собери фразу» работают. Для произношения открой Chrome/Safari.';
+    els.statusText.textContent = '⚠️ Микрофон недоступен. Остальные режимы и Босс работают. Для произношения открой Chrome/Safari.';
   } else {
-    els.statusText.textContent = '🕷️ Выбери модуль и миссию в штабе героя.';
+    els.statusText.textContent = '🕷️ Выбери район на карте, изучай правила грамматики и побеждай Боссов!';
   }
 }
 
