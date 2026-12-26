@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🕷️ Spider-Trainer — Spotlight 3</title>
+<style>
+  :root {
+    --spider-red: #e62429;
+    --spider-blue: #0d47a1;
+    --spider-yellow: #ffd700;
+    --dark: #1a1a2e;
+    --panel: #16213e;
+    --ok: #4caf50;
+    --err: #f44336;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Comic Sans MS', 'Comic Neue', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(230,36,41,0.15), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(13,71,161,0.25), transparent 40%),
+      var(--dark);
+    color: #fff;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+  .header {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    padding: 12px 20px;
+    border-radius: 16px;
+    border: 3px solid var(--spider-red);
+    margin-bottom: 16px;
+  }
+  .spider-avatar { font-size: 2rem; }
+  .score-panel { display: flex; gap: 12px; }
+  .score-pill {
+    background: var(--spider-blue);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    transition: transform 0.2s;
+  }
+  .score-pill.bump { transform: scale(1.2); }
+  .progress-web {
+    width: 100%;
+    max-width: 900px;
+    background: var(--panel);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 16px;
+    border: 2px solid rgba(255,255,255,0.1);
+  }
+  .web-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .web-cell {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.4s;
+    border: 2px solid rgba(255,255,255,0.15);
+  }
+  .web-cell.done {
+    background: var(--spider-red);
+    border-color: var(--spider-yellow);
+    transform: scale(1.1);
+    box-shadow: 0 0 12px var(--spider-red);
+  }
+  .card {
+    width: 100%;
+    max-width: 900px;
+    background: var(--panel);
+    border-radius: 24px;
+    padding: 32px 24px;
+    border: 3px solid var(--spider-red);
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .word-display {
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 16px 0;
+    text-shadow: 3px 3px 0 var(--spider-red);
+    letter-spacing: 1px;
+    min-height: 4rem;
+  }
+  .translation {
+    font-size: 1.2rem;
+    color: var(--spider-yellow);
+    margin-bottom: 24px;
+    min-height: 1.5rem;
+  }
+  .buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: bold;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  button:active { transform: scale(0.95); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-listen { background: var(--spider-blue); color: #fff; }
+  .btn-listen:hover:not(:disabled) { box-shadow: 0 0 16px var(--spider-blue); }
+  .btn-speak { background: var(--spider-red); color: #fff; font-size: 1.2rem; }
+  .btn-speak:hover:not(:disabled) { box-shadow: 0 0 16px var(--spider-red); }
+  .btn-speak.listening {
+    background: var(--spider-yellow);
+    color: #000;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 var(--spider-yellow); }
+    50% { box-shadow: 0 0 0 12px rgba(255,215,0,0); }
+  }
+  .btn-skip {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+  }
+  .feedback {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .feedback.ok  { background: rgba(76,175,80,0.2);  border: 2px solid var(--ok); }
+  .feedback.err { background: rgba(244,67,54,0.15); border: 2px solid var(--err); }
+  .feedback.info { background: rgba(13,71,161,0.25); border: 2px solid var(--spider-blue); }
+  .heard { font-size: 0.9rem; opacity: 0.85; }
+  .badge-popup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, var(--spider-red), var(--spider-blue));
+    padding: 24px 40px;
+    border-radius: 20px;
+    border: 4px solid var(--spider-yellow);
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 0 40px var(--spider-yellow);
+    max-width: 80vw;
+  }
+  .badge-popup.show { transform: translate(-50%, -50%) scale(1); }
+  .status-bar {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    opacity: 0.7;
+    text-align: center;
+    max-width: 900px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <span class="spider-avatar">🕷️</span>
+    <div>
+      <div style="font-weight:bold;">Spider-Trainer</div>
+      <div style="font-size:0.8rem; opacity:0.7;">Spotlight 3 · Module 1 · School days!</div>
+    </div>
+  </div>
+  <div class="score-panel">
+    <span class="score-pill" id="scoreDisplay">⭐ 0</span>
+    <span class="score-pill" id="streakDisplay">🔥 0</span>
+  </div>
+</div>
+
+<div class="progress-web">
+  <div style="font-size:0.9rem; opacity:0.85;">🕸️ Паутина прогресса — «очисти» все районы города</div>
+  <div class="web-cells" id="webCells"></div>
+</div>
+
+<div class="card">
+  <div id="wordDisplay" class="word-display">…</div>
+  <div id="translation" class="translation"></div>
+  <div class="buttons">
+    <button class="btn-listen" id="btnListen">🔊 Послушать</button>
+    <button class="btn-speak"  id="btnSpeak">🎤 Скажи!</button>
+  </div>
+  <div class="buttons">
+    <button class="btn-skip" id="btnSkip">Пропустить →</button>
+  </div>
+  <div id="feedback" class="feedback info">
+    Нажми «🔊 Послушать», затем «🎤 Скажи!»
+  </div>
+</div>
+
+<div class="status-bar" id="statusText"></div>
+<div class="badge-popup" id="badgePopup"></div>
+
+<script>
+// ============ ДАННЫЕ ============
+const VOCAB = [
+  { word: 'pen',        translation: 'ручка',            emoji: '🖊️' },
+  { word: 'pencil',     translation: 'карандаш',         emoji: '✏️' },
+  { word: 'book',       translation: 'книга',            emoji: '📕' },
+  { word: 'ruler',      translation: 'линейка',          emoji: '📏' },
+  { word: 'rubber',     translation: 'ластик',           emoji: '🧽' },
+  { word: 'school bag', translation: 'рюкзак',           emoji: '🎒' },
+  { word: 'pencil case',translation: 'пенал',            emoji: '🗂️' },
+  { word: 'desk',       translation: 'парта',            emoji: '🪑' },
+  { word: 'chair',      translation: 'стул',             emoji: '💺' },
+  { word: 'Maths',      translation: 'математика',       emoji: '🔢' },
+  { word: 'English',    translation: 'английский',       emoji: '🇬🇧' },
+  { word: 'Art',        translation: 'ИЗО',              emoji: '🎨' },
+  { word: 'PE',         translation: 'физкультура',      emoji: '⚽' },
+  { word: 'Music',      translation: 'музыка',           emoji: '🎵' }
+];
+
+// ============ СОСТОЯНИЕ ============
+const state = {
+  currentIndex: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  completed: new Set(),
+  badges: new Set(),
+  isRecognizing: false,
+  skipMode: 'skip',        // 'skip' | 'restart'
+  pendingAdvance: null
+};
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('spiderTrainerM1') || '{}');
+    if (s.completed) state.completed = new Set(s.completed);
+    if (s.badges)    state.badges    = new Set(s.badges);
+    if (typeof s.score === 'number') state.score = s.score;
+    if (typeof s.bestStreak === 'number') state.bestStreak = s.bestStreak;
+  } catch (e) { console.warn('load failed', e); }
+}
+function saveState() {
+  localStorage.setItem('spiderTrainerM1', JSON.stringify({
+    completed: [...state.completed],
+    badges: [...state.badges],
+    score: state.score,
+    bestStreak: state.bestStreak
+  }));
+}
+
+// ============ DOM ============
+const els = {
+  word:       document.getElementById('wordDisplay'),
+  translation:document.getElementById('translation'),
+  btnListen:  document.getElementById('btnListen'),
+  btnSpeak:   document.getElementById('btnSpeak'),
+  btnSkip:    document.getElementById('btnSkip'),
+  feedback:   document.getElementById('feedback'),
+  score:      document.getElementById('scoreDisplay'),
+  streak:     document.getElementById('streakDisplay'),
+  webCells:   document.getElementById('webCells'),
+  badgePopup: document.getElementById('badgePopup'),
+  status:     document.getElementById('statusText')
+};
+
+// ============ ОЗВУЧКА ============
+function speak(text, lang = 'en-US', rate = 0.85) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = rate; u.pitch = 1;
+  window.speechSynthesis.speak(u);
+}
+
+// ============ РАСПОЗНАВАНИЕ ============
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognizer = null;
+if (SR) {
+  recognizer = new SR();
+  recognizer.lang = 'en-US';
+  recognizer.interimResults = false;
+  recognizer.maxAlternatives = 3;
+  recognizer.continuous = false;
+} else {
+  els.status.textContent =
+    '⚠️ Распознавание речи не поддерживается. Открой файл в Chrome или Edge.';
+}
+
+// ============ УТИЛИТЫ ============
+function levenshtein(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i-1] === b[j-1]
+        ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+    }
+  }
+  return dp[m][n];
+}
+function normalize(s) {
+  return s.toLowerCase()
+    .replace(/[.,!?;:"']/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function similarity(a, b) {
+  a = a.toLowerCase().trim(); b = b.toLowerCase().trim();
+  if (!a.length || !b.length) return 0;
+  return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+}
+// Сравниваем «как есть» и «без пробелов» — на случай «P E» vs «PE»
+function compareTranscripts(heard, target) {
+  const h = normalize(heard), t = normalize(target);
+  const s1 = similarity(h, t);
+  const s2 = similarity(h.replace(/\s/g,''), t.replace(/\s/g,''));
+  return Math.max(s1, s2);
+}
+
+// ============ ЛОГИКА ============
+function currentWord() { return VOCAB[state.currentIndex]; }
+
+function setFeedback(html, type = 'info', heard = null) {
+  els.feedback.className = 'feedback ' + type;
+  els.feedback.innerHTML =
+    html + (heard ? `<div class="heard">👂 Я услышал: «${heard}»</div>` : '');
+}
+
+function updateScoreUI(bump = false) {
+  els.score.textContent  = `⭐ ${state.score}`;
+  els.streak.textContent = `🔥 ${state.streak}`;
+  if (bump) {
+    els.score.classList.add('bump');
+    setTimeout(() => els.score.classList.remove('bump'), 250);
+  }
+}
+
+function renderWeb() {
+  els.webCells.innerHTML = '';
+  VOCAB.forEach((w, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'web-cell' + (state.completed.has(i) ? ' done' : '');
+    cell.textContent = state.completed.has(i) ? '✓' : (i + 1);
+    cell.title = `${w.word} — ${w.translation}`;
+    els.webCells.appendChild(cell);
+  });
+}
+
+function showWord() {
+  const w = currentWord();
+  els.word.textContent = w.emoji + ' ' + w.word;
+  els.translation.textContent = w.translation;
+  setFeedback('Нажми «🔊 Послушать», затем «🎤 Скажи!»', 'info');
+  els.btnSpeak.classList.remove('listening');
+  els.btnSpeak.textContent = '🎤 Скажи!';
+  els.btnSpeak.disabled = false;
+  els.btnListen.disabled = false;
+  renderWeb();
+}
+
+function nextWord() {
+  if (state.completed.size >= VOCAB.length) { showVictory(); return; }
+  let next = (state.currentIndex + 1) % VOCAB.length;
+  let guard = 0;
+  while (state.completed.has(next) && guard++ < VOCAB.length) {
+    next = (next + 1) % VOCAB.length;
+  }
+  state.currentIndex = next;
+  showWord();
+}
+
+function awardBadge(id, text) {
+  if (state.badges.has(id)) return;
+  state.badges.add(id);
+  saveState();
+  els.badgePopup.textContent = text;
+  els.badgePopup.classList.add('show');
+  setTimeout(() => els.badgePopup.classList.remove('show'), 2600);
+}
+
+function handleSuccess(heard) {
+  state.streak++;
+  state.bestStreak = Math.max(state.bestStreak, state.streak);
+  state.score += 10;
+  state.completed.add(state.currentIndex);
+  updateScoreUI(true);
+  renderWeb();
+
+  const praise =
+    state.streak >= 5 ? '🕷️ Невероятно! Паучье чутьё подсказывает — ты в ударе!' :
+    state.streak >= 3 ? '💪 Отлично! Продолжай в том же духе!' :
+                        '✅ Верно! Так держать!';
+  setFeedback(praise, 'ok', heard);
+
+  // Значки
+  if (state.completed.size === 1) awardBadge('first',   '🕸️ Первая ниточка паутины!');
+  if (state.streak >= 3)          awardBadge('streak3', '🔥 Три подряд!');
+  if (state.streak >= 5)          awardBadge('streak5', '⭐ Пять подряд!');
+  if (state.streak >= 10)         awardBadge('streak10','🏆 Десять подряд! Легенда!');
+  if (state.completed.size === VOCAB.length)
+    awardBadge('victory', '🏆 Победа! Ты — настоящий герой!');
+
+  saveState();
+  setTimeout(() => speak('Great job!', 'en-US', 0.9), 350);
+
+  // Автопереход
+  state.pendingAdvance = setTimeout(() => {
+    state.pendingAdvance = null;
+    if (state.completed.size < VOCAB.length) nextWord();
+    else showVictory();
+  }, 1800);
+}
+
+function handleFail(heard, sim) {
+  state.streak = 0;
+  updateScoreUI();
+  const w = currentWord();
+  const hint =
+    sim > 0.4 && sim < 0.7
+      ? 'Почти получилось! Попробуй ещё разок.'
+      : 'Не сдавайся, герой! Послушай ещё раз и повтори.';
+  setFeedback(
+    `❌ ${hint}<br><small>Нужно: <b>${w.word}</b></small>`,
+    'err', heard
+  );
+  setTimeout(() => speak('Try again!', 'en-US', 0.9), 350);
+}
+
+function showVictory() {
+  els.word.textContent = '🏆 Победа!';
+  els.translation.textContent = 'Все слова модуля освоены!';
+  setFeedback(
+    '🕸️ Ты очистил весь город от ошибок! Человек-паук гордится тобой!',
+    'ok'
+  );
+  els.btnListen.disabled = true;
+  els.btnSpeak.disabled  = true;
+  els.btnSkip.textContent = '🔄 Начать заново';
+  state.skipMode = 'restart';
+  renderWeb();
+}
+
+// ============ ОБРАБОТЧИКИ ============
+els.btnListen.addEventListener('click', () => {
+  if (state.isRecognizing || state.pendingAdvance) return;
+  speak(currentWord().word);
+});
+
+els.btnSpeak.addEventListener('click', () => {
+  if (!recognizer) {
+    setFeedback('❌ Распознавание недоступно. Открой файл в Chrome или Edge.', 'err');
+    return;
+  }
+  if (state.isRecognizing) return;
+  state.isRecognizing = true;
+  els.btnSpeak.disabled = true;
+  els.btnListen.disabled = true;
+  els.btnSpeak.textContent = '🎤 Слушаю...';
+  els.btnSpeak.classList.add('listening');
+  setFeedback('🎤 Говори!', 'info');
+  try { recognizer.start(); }
+  catch (e) {
+    console.warn(e);
+    state.isRecognizing = false;
+    els.btnSpeak.disabled = false;
+    els.btnListen.disabled = false;
+    els.btnSpeak.classList.remove('listening');
+    els.btnSpeak.textContent = '🎤 Скажи!';
+  }
+});
+
+if (recognizer) {
+  recognizer.onresult = (event) => {
+    state.isRecognizing = false;
+    els.btnSpeak.classList.remove('listening');
+    els.btnSpeak.textContent = '🎤 Скажи!';
+
+    const target = normalize(currentWord().word);
+    let best = null, bestSim = -1;
+    for (let i = 0; i < event.results[0].length; i++) {
+      const heard = event.results[0][i].transcript;
+      const sim = compareTranscripts(heard, target);
+      if (sim > bestSim) { bestSim = sim; best = heard; }
+    }
+    // На успехе кнопку пока НЕ включаем — ждём автоперехода
+    if (bestSim >= 0.7) {
+      handleSuccess(best);
+    } else {
+      els.btnSpeak.disabled = false;
+      els.btnListen.disabled = false;
+      handleFail(best, bestSim);
+    }
+  };
+
+  recognizer.onerror = (event) => {
+    state.isRecognizing = false;
+    els.btnSpeak.disabled = false;
+    els.btnListen.disabled = false;
+    els.btnSpeak.classList.remove('listening');
+    els.btnSpeak.textContent = '🎤 Скажи!';
+    if (event.error === 'no-speech') {
+      setFeedback('🤔 Я ничего не услышал. Попробуй ещё раз громче!', 'err');
+    } else if (event.error === 'not-allowed') {
+      setFeedback('🚫 Разреши доступ к микрофону в настройках браузера.', 'err');
+    } else {
+      setFeedback('⚠️ Ошибка: ' + event.error, 'err');
+    }
+  };
+
+  recognizer.onend = () => {
+    if (state.isRecognizing) {
+      state.isRecognizing = false;
+      els.btnSpeak.disabled = false;
+      els.btnListen.disabled = false;
+      els.btnSpeak.classList.remove('listening');
+      els.btnSpeak.textContent = '🎤 Скажи!';
+    }
+  };
+}
+
+els.btnSkip.addEventListener('click', () => {
+  if (state.pendingAdvance) {
+    clearTimeout(state.pendingAdvance);
+    state.pendingAdvance = null;
+  }
+  if (state.skipMode === 'restart') {
+    state.completed.clear();
+    state.currentIndex = 0;
+    state.streak = 0;
+    state.skipMode = 'skip';
+    saveState();
+    els.btnSkip.textContent = 'Пропустить →';
+    showWord();
+  } else {
+    state.streak = 0;
+    updateScoreUI();
+    nextWord();
+  }
+});
+
+// ============ СТАРТ ============
+function init() {
+  loadState();
+  updateScoreUI();
+  renderWeb();
+  if (state.completed.size >= VOCAB.length) {
+    showVictory();
+  } else {
+    let idx = 0;
+    while (state.completed.has(idx) && idx < VOCAB.length) idx++;
+    state.currentIndex = idx < VOCAB.length ? idx : 0;
+    showWord();
+  }
+  els.status.textContent =
+    '💡 Совет: сначала послушай слово, потом повтори в микрофон. ' +
+    'Нужен Chrome или Edge. Микрофон спросит разрешение один раз.';
+}
+
+init();
+</script>
+</body>
+</html>
