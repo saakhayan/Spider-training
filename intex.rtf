@@ -1,0 +1,598 @@
+{\rtf1\ansi\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Courier New;}{\f1\fnil\fcharset204 Courier New;}{\f2\fnil Courier New;}{\f3\fnil\fcharset1 Segoe UI Symbol;}}
+{\*\generator Riched20 10.0.19041}\viewkind4\uc1 
+\pard\f0\fs22\lang1033 <!DOCTYPE html>\par
+<html lang="ru">\par
+<head>\par
+<meta charset="UTF-8">\par
+<meta name="viewport" content="width=device-width, initial-scale=1">\par
+<title>\f1\lang1049\'f0\'9f\f2\bullet\f0\lang1033\'b7\f1\lang1049\'ef\'b8\'8f Spider-Trainer \'e2\'80\rdblquote  Spotlight 3</title>\par
+<style>\par
+  :root \{\par
+    --spider-red: #e62429;\par
+    --spider-blue: #0d47a1;\par
+    --spider-yellow: #ffd700;\par
+    --dark: #1a1a2e;\par
+    --panel: #16213e;\par
+    --ok: #4caf50;\par
+    --err: #f44336;\par
+  \}\par
+  * \{ box-sizing: border-box; \}\par
+  body \{\par
+    font-family: 'Comic Sans MS', 'Comic Neue', system-ui, sans-serif;\par
+    background:\par
+      radial-gradient(circle at 20% 20%, rgba(230,36,41,0.15), transparent 40%),\par
+      radial-gradient(circle at 80% 80%, rgba(13,71,161,0.25), transparent 40%),\par
+      var(--dark);\par
+    color: #fff;\par
+    margin: 0;\par
+    min-height: 100vh;\par
+    display: flex;\par
+    flex-direction: column;\par
+    align-items: center;\par
+    padding: 16px;\par
+  \}\par
+  .header \{\par
+    width: 100%;\par
+    max-width: 900px;\par
+    display: flex;\par
+    justify-content: space-between;\par
+    align-items: center;\par
+    background: var(--panel);\par
+    padding: 12px 20px;\par
+    border-radius: 16px;\par
+    border: 3px solid var(--spider-red);\par
+    margin-bottom: 16px;\par
+  \}\par
+  .spider-avatar \{ font-size: 2rem; \}\par
+  .score-panel \{ display: flex; gap: 12px; \}\par
+  .score-pill \{\par
+    background: var(--spider-blue);\par
+    padding: 6px 14px;\par
+    border-radius: 20px;\par
+    font-weight: bold;\par
+    transition: transform 0.2s;\par
+  \}\par
+  .score-pill.bump \{ transform: scale(1.2); \}\par
+  .progress-web \{\par
+    width: 100%;\par
+    max-width: 900px;\par
+    background: var(--panel);\par
+    border-radius: 16px;\par
+    padding: 12px;\par
+    margin-bottom: 16px;\par
+    border: 2px solid rgba(255,255,255,0.1);\par
+  \}\par
+  .web-cells \{\par
+    display: grid;\par
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));\par
+    gap: 6px;\par
+    margin-top: 8px;\par
+  \}\par
+  .web-cell \{\par
+    aspect-ratio: 1;\par
+    border-radius: 50%;\par
+    background: rgba(255,255,255,0.1);\par
+    display: flex;\par
+    align-items: center;\par
+    justify-content: center;\par
+    font-size: 0.9rem;\par
+    transition: all 0.4s;\par
+    border: 2px solid rgba(255,255,255,0.15);\par
+  \}\par
+  .web-cell.done \{\par
+    background: var(--spider-red);\par
+    border-color: var(--spider-yellow);\par
+    transform: scale(1.1);\par
+    box-shadow: 0 0 12px var(--spider-red);\par
+  \}\par
+  .card \{\par
+    width: 100%;\par
+    max-width: 900px;\par
+    background: var(--panel);\par
+    border-radius: 24px;\par
+    padding: 32px 24px;\par
+    border: 3px solid var(--spider-red);\par
+    text-align: center;\par
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);\par
+  \}\par
+  .word-display \{\par
+    font-size: 3rem;\par
+    font-weight: bold;\par
+    margin: 16px 0;\par
+    text-shadow: 3px 3px 0 var(--spider-red);\par
+    letter-spacing: 1px;\par
+    min-height: 4rem;\par
+  \}\par
+  .translation \{\par
+    font-size: 1.2rem;\par
+    color: var(--spider-yellow);\par
+    margin-bottom: 24px;\par
+    min-height: 1.5rem;\par
+  \}\par
+  .buttons \{\par
+    display: flex;\par
+    gap: 12px;\par
+    justify-content: center;\par
+    flex-wrap: wrap;\par
+    margin-top: 12px;\par
+  \}\par
+  button \{\par
+    font-family: inherit;\par
+    font-size: 1.1rem;\par
+    font-weight: bold;\par
+    padding: 14px 24px;\par
+    border: none;\par
+    border-radius: 12px;\par
+    cursor: pointer;\par
+    transition: transform 0.15s, box-shadow 0.15s;\par
+  \}\par
+  button:active \{ transform: scale(0.95); \}\par
+  button:disabled \{ opacity: 0.5; cursor: not-allowed; \}\par
+  .btn-listen \{ background: var(--spider-blue); color: #fff; \}\par
+  .btn-listen:hover:not(:disabled) \{ box-shadow: 0 0 16px var(--spider-blue); \}\par
+  .btn-speak \{ background: var(--spider-red); color: #fff; font-size: 1.2rem; \}\par
+  .btn-speak:hover:not(:disabled) \{ box-shadow: 0 0 16px var(--spider-red); \}\par
+  .btn-speak.listening \{\par
+    background: var(--spider-yellow);\par
+    color: #000;\par
+    animation: pulse 1s infinite;\par
+  \}\par
+  @keyframes pulse \{\par
+    0%, 100% \{ box-shadow: 0 0 0 0 var(--spider-yellow); \}\par
+    50% \{ box-shadow: 0 0 0 12px rgba(255,215,0,0); \}\par
+  \}\par
+  .btn-skip \{\par
+    background: rgba(255,255,255,0.15);\par
+    color: #fff;\par
+    padding: 10px 20px;\par
+    font-size: 0.95rem;\par
+  \}\par
+  .feedback \{\par
+    margin-top: 20px;\par
+    padding: 16px;\par
+    border-radius: 12px;\par
+    font-size: 1.1rem;\par
+    min-height: 72px;\par
+    display: flex;\par
+    flex-direction: column;\par
+    align-items: center;\par
+    justify-content: center;\par
+    gap: 6px;\par
+  \}\par
+  .feedback.ok  \{ background: rgba(76,175,80,0.2);  border: 2px solid var(--ok); \}\par
+  .feedback.err \{ background: rgba(244,67,54,0.15); border: 2px solid var(--err); \}\par
+  .feedback.info \{ background: rgba(13,71,161,0.25); border: 2px solid var(--spider-blue); \}\par
+  .heard \{ font-size: 0.9rem; opacity: 0.85; \}\par
+  .badge-popup \{\par
+    position: fixed;\par
+    top: 50%; left: 50%;\par
+    transform: translate(-50%, -50%) scale(0);\par
+    background: linear-gradient(135deg, var(--spider-red), var(--spider-blue));\par
+    padding: 24px 40px;\par
+    border-radius: 20px;\par
+    border: 4px solid var(--spider-yellow);\par
+    font-size: 1.5rem;\par
+    font-weight: bold;\par
+    text-align: center;\par
+    z-index: 1000;\par
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);\par
+    box-shadow: 0 0 40px var(--spider-yellow);\par
+    max-width: 80vw;\par
+  \}\par
+  .badge-popup.show \{ transform: translate(-50%, -50%) scale(1); \}\par
+  .status-bar \{\par
+    margin-top: 12px;\par
+    font-size: 0.85rem;\par
+    opacity: 0.7;\par
+    text-align: center;\par
+    max-width: 900px;\par
+  \}\par
+</style>\par
+</head>\par
+<body>\par
+\par
+<div class="header">\par
+  <div style="display:flex; align-items:center; gap:12px;">\par
+    <span class="spider-avatar">\'f0\'9f\f2\bullet\f0\lang1033\'b7\f1\lang1049\'ef\'b8\'8f</span>\par
+    <div>\par
+      <div style="font-weight:bold;">Spider-Trainer</div>\par
+      <div style="font-size:0.8rem; opacity:0.7;">Spotlight 3 \'c2\f0\lang1033\'b7 Module 1 \f1\lang1049\'c2\f0\lang1033\'b7 School days!</div>\par
+    </div>\par
+  </div>\par
+  <div class="score-panel">\par
+    <span class="score-pill" id="scoreDisplay">\f1\lang1049\'e2\f0\lang1033\-\f1\lang1049\'90 0</span>\par
+    <span class="score-pill" id="streakDisplay">\'f0\'9f\rdblquote\'a5 0</span>\par
+  </div>\par
+</div>\par
+\par
+<div class="progress-web">\par
+  <div style="font-size:0.9rem; opacity:0.85;">\'f0\'9f\f2\bullet\f1\'b8\'ef\'b8\'8f \'d0\'9f\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'83\'d1\'82\'d0\'b8\'d0\'bd\'d0\f0\lang1033\'b0 \f1\lang1049\'d0\'bf\'d1\'80\'d0\'be\'d0\'b3\'d1\'80\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'81\'d1\'81\'d0\f0\lang1033\'b0 \f1\lang1049\'e2\'80\rdblquote  \'c2\f0\lang1033\'ab\f1\lang1049\'d0\'be\'d1\f2\'87\f1\'d0\'b8\'d1\'81\'d1\'82\'d0\'b8\'c2\f0\lang1033\'bb \f1\lang1049\'d0\'b2\'d1\'81\'d0\f0\lang1033\'b5 \f1\lang1049\'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f1\'d0\'be\'d0\'bd\'d1\f2\'8b \f1\'d0\'b3\'d0\'be\'d1\'80\'d0\'be\'d0\'b4\'d0\f0\lang1033\'b0</div>\par
+  <div class="web-cells" id="webCells"></div>\par
+</div>\par
+\par
+<div class="card">\par
+  <div id="wordDisplay" class="word-display">\f1\lang1049\'e2\'80\f0\lang1033\'a6</div>\par
+  <div id="translation" class="translation"></div>\par
+  <div class="buttons">\par
+    <button class="btn-listen" id="btnListen">\f1\lang1049\'f0\'9f\rdblquote\'8a \'d0\'9f\'d0\'be\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d1\'8c</button>\par
+    <button class="btn-speak"  id="btnSpeak">\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!</button>\par
+  </div>\par
+  <div class="buttons">\par
+    <button class="btn-skip" id="btnSkip">\'d0\'9f\'d1\'80\'d0\'be\'d0\'bf\'d1\'83\'d1\'81\'d1\'82\'d0\'b8\'d1\'82\'d1\'8c \'e2\f2\'86\rquote </button>\par
+  </div>\par
+  <div id="feedback" class="feedback info">\par
+    \f1\'d0\'9d\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'bc\'d0\'b8 \'c2\f0\lang1033\'ab\f1\lang1049\'f0\'9f\rdblquote\'8a \'d0\'9f\'d0\'be\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d1\'8c\'c2\f0\lang1033\'bb, \f1\lang1049\'d0\f0\lang1033\'b7\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bc \'c2\f0\lang1033\'ab\f1\lang1049\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!\'c2\f0\lang1033\'bb\par
+  </div>\par
+</div>\par
+\par
+<div class="status-bar" id="statusText"></div>\par
+<div class="badge-popup" id="badgePopup"></div>\par
+\par
+<script>\par
+// ============ \f1\lang1049\'d0\rdblquote\'d0\'90\'d0\'9d\'d0\'9d\'d0\f0\lang1033\'ab\f1\lang1049\'d0\f2\bullet  ============\par
+const VOCAB = [\par
+  \{ word: 'pen',        translation: '\f1\'d1\'80\'d1\'83\'d1\f2\'87\f1\'d0\'ba\'d0\f0\lang1033\'b0',            emoji: '\f1\lang1049\'f0\'9f\f2\endash\f1\'8a\'ef\'b8\'8f' \},\par
+  \{ word: 'pencil',     translation: '\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'bd\'d0\'b4\'d0\f0\lang1033\'b0\f1\lang1049\'d1\f0\lang1033\'80',         emoji: '\f1\lang1049\'e2\'9c\'8f\'ef\'b8\'8f' \},\par
+  \{ word: 'book',       translation: '\'d0\'ba\'d0\'bd\'d0\'b8\'d0\'b3\'d0\f0\lang1033\'b0',            emoji: '\f1\lang1049\'f0\'9f\ldblquote\bullet ' \},\par
+  \{ word: 'ruler',      translation: '\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'b8\'d0\'bd\'d0\f0\lang1033\'b5\f1\lang1049\'d0\f3\u8470?\f1\'d0\'ba\'d0\f0\lang1033\'b0',          emoji: '\f1\lang1049\'f0\'9f\ldblquote\'8f' \},\par
+  \{ word: 'rubber',     translation: '\'d0\f0\lang1033\'bb\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'81\'d1\'82\'d0\'b8\'d0\'ba',           emoji: '\'f0\'9f\f0\lang1033\'a7\f1\lang1049\'bd' \},\par
+  \{ word: 'school bag', translation: '\'d1\'80\'d1\'8e\'d0\'ba\'d0\f0\lang1033\'b7\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'ba',           emoji: '\'f0\'9f\'8e\rquote ' \},\par
+  \{ word: 'pencil case',translation: '\'d0\'bf\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bd\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'bb',            emoji: '\f1\lang1049\'f0\'9f\f2\emdash\'82\f1\'ef\'b8\'8f' \},\par
+  \{ word: 'desk',       translation: '\'d0\'bf\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'80\'d1\'82\'d0\f0\lang1033\'b0',            emoji: '\f1\lang1049\'f0\'9f\'aa\lquote ' \},\par
+  \{ word: 'chair',      translation: '\'d1\'81\'d1\'82\'d1\'83\'d0\f0\lang1033\'bb',             emoji: '\f1\lang1049\'f0\'9f\rquote\'ba' \},\par
+  \{ word: 'Maths',      translation: '\'d0\'bc\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bc\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d0\'b8\'d0\'ba\'d0\f0\lang1033\'b0',       emoji: '\f1\lang1049\'f0\'9f\rdblquote\'a2' \},\par
+  \{ word: 'English',    translation: '\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'bd\'d0\'b3\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'b8\'d0\f3\u8470?\f1\'d1\'81\'d0\'ba\'d0\'b8\'d0\f3\u8470?\f0\lang1033 ',       emoji: '\f1\lang1049\'f0\'9f\f2\'87\f0\lang1033\'ac\f1\lang1049\'f0\'9f\f2\'87\f0\lang1033\'a7' \},\par
+  \{ word: 'Art',        translation: '\f1\lang1049\'d0\f0\lang1033\u152?\f1\lang1049\'d0\f2\emdash\f1\'d0\'9e',              emoji: '\'f0\'9f\'8e\'a8' \},\par
+  \{ word: 'PE',         translation: '\'d1\f2\'84\f1\'d0\'b8\'d0\f0\lang1033\'b7\f1\lang1049\'d0\'ba\'d1\'83\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'8c\'d1\'82\'d1\'83\'d1\'80\'d0\f0\lang1033\'b0',      emoji: '\f1\lang1049\'e2\'9a\'bd' \},\par
+  \{ word: 'Music',      translation: '\'d0\'bc\'d1\'83\'d0\f0\lang1033\'b7\f1\lang1049\'d1\f2\'8b\f1\'d0\'ba\'d0\f0\lang1033\'b0',           emoji: '\f1\lang1049\'f0\'9f\'8e\f0\lang1033\'b5' \}\par
+];\par
+\par
+// ============ \f1\lang1049\'d0\'a1\'d0\'9e\'d0\'a1\'d0\'a2\'d0\'9e\'d0\'af\'d0\'9d\'d0\f0\lang1033\u152?\f1\lang1049\'d0\f2\bullet  ============\par
+const state = \{\par
+  currentIndex: 0,\par
+  score: 0,\par
+  streak: 0,\par
+  bestStreak: 0,\par
+  completed: new Set(),\par
+  badges: new Set(),\par
+  isRecognizing: false,\par
+  skipMode: 'skip',        // 'skip' | 'restart'\par
+  pendingAdvance: null\par
+\};\par
+\par
+function loadState() \{\par
+  try \{\par
+    const s = JSON.parse(localStorage.getItem('spiderTrainerM1') || '\{\}');\par
+    if (s.completed) state.completed = new Set(s.completed);\par
+    if (s.badges)    state.badges    = new Set(s.badges);\par
+    if (typeof s.score === 'number') state.score = s.score;\par
+    if (typeof s.bestStreak === 'number') state.bestStreak = s.bestStreak;\par
+  \} catch (e) \{ console.warn('load failed', e); \}\par
+\}\par
+function saveState() \{\par
+  localStorage.setItem('spiderTrainerM1', JSON.stringify(\{\par
+    completed: [...state.completed],\par
+    badges: [...state.badges],\par
+    score: state.score,\par
+    bestStreak: state.bestStreak\par
+  \}));\par
+\}\par
+\par
+// ============ DOM ============\par
+const els = \{\par
+  word:       document.getElementById('wordDisplay'),\par
+  translation:document.getElementById('translation'),\par
+  btnListen:  document.getElementById('btnListen'),\par
+  btnSpeak:   document.getElementById('btnSpeak'),\par
+  btnSkip:    document.getElementById('btnSkip'),\par
+  feedback:   document.getElementById('feedback'),\par
+  score:      document.getElementById('scoreDisplay'),\par
+  streak:     document.getElementById('streakDisplay'),\par
+  webCells:   document.getElementById('webCells'),\par
+  badgePopup: document.getElementById('badgePopup'),\par
+  status:     document.getElementById('statusText')\par
+\};\par
+\par
+// ============ \f1\'d0\'9e\'d0\f2\emdash\f1\'d0\rquote\'d0\'a3\'d0\f0\lang1033\'a7\f1\lang1049\'d0\'9a\'d0\'90 ============\par
+function speak(text, lang = 'en-US', rate = 0.85) \{\par
+  if (!('speechSynthesis' in window)) return;\par
+  window.speechSynthesis.cancel();\par
+  const u = new SpeechSynthesisUtterance(text);\par
+  u.lang = lang; u.rate = rate; u.pitch = 1;\par
+  window.speechSynthesis.speak(u);\par
+\}\par
+\par
+// ============ \'d0\~\'d0\'90\'d0\'a1\'d0\'9f\'d0\'9e\'d0\f2\emdash\f1\'d0\'9d\'d0\'90\'d0\rquote\'d0\'90\'d0\'9d\'d0\f0\lang1033\u152?\f1\lang1049\'d0\f2\bullet  ============\par
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;\par
+let recognizer = null;\par
+if (SR) \{\par
+  recognizer = new SR();\par
+  recognizer.lang = 'en-US';\par
+  recognizer.interimResults = false;\par
+  recognizer.maxAlternatives = 3;\par
+  recognizer.continuous = false;\par
+\} else \{\par
+  els.status.textContent =\par
+    '\f1\'e2\'9a\~\'ef\'b8\'8f \'d0\~\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'81\'d0\'bf\'d0\'be\'d0\f0\lang1033\'b7\f1\lang1049\'d0\'bd\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'b2\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'bd\'d0\'b8\'d0\f0\lang1033\'b5 \f1\lang1049\'d1\'80\'d0\f0\lang1033\'b5\f1\lang1049\'d1\f2\'87\f1\'d0\'b8 \'d0\'bd\'d0\f0\lang1033\'b5 \f1\lang1049\'d0\'bf\'d0\'be\'d0\'b4\'d0\'b4\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8\'d0\'b2\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'82\'d1\'81\'d1\'8f. \'d0\'9e\'d1\'82\'d0\'ba\'d1\'80\'d0\'be\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d1\f2\'84\f1\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f1\'d0\f0\lang1033\'bb \f1\lang1049\'d0\'b2 Chrome \'d0\'b8\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'b8 Edge.';\par
+\}\par
+\par
+// ============ \'d0\'a3\'d0\'a2\'d0\f0\lang1033\u152?\f1\lang1049\'d0\f2\'9b\f1\'d0\f0\lang1033\u152?\f1\lang1049\'d0\'a2\'d0\f0\lang1033\'ab ============\par
+function levenshtein(a, b) \{\par
+  a = a.toLowerCase(); b = b.toLowerCase();\par
+  const m = a.length, n = b.length;\par
+  const dp = Array.from(\{ length: m + 1 \}, () => new Array(n + 1).fill(0));\par
+  for (let i = 0; i <= m; i++) dp[i][0] = i;\par
+  for (let j = 0; j <= n; j++) dp[0][j] = j;\par
+  for (let i = 1; i <= m; i++) \{\par
+    for (let j = 1; j <= n; j++) \{\par
+      dp[i][j] = a[i-1] === b[j-1]\par
+        ? dp[i-1][j-1]\par
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);\par
+    \}\par
+  \}\par
+  return dp[m][n];\par
+\}\par
+function normalize(s) \{\par
+  return s.toLowerCase()\par
+    .replace(/[.,!?;:"']/g, '')\par
+    .replace(/\\s+/g, ' ')\par
+    .trim();\par
+\}\par
+function similarity(a, b) \{\par
+  a = a.toLowerCase().trim(); b = b.toLowerCase().trim();\par
+  if (!a.length || !b.length) return 0;\par
+  return 1 - levenshtein(a, b) / Math.max(a.length, b.length);\par
+\}\par
+// \f1\lang1049\'d0\'a1\'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'b2\'d0\'bd\'d0\'b8\'d0\'b2\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bc \'c2\f0\lang1033\'ab\f1\lang1049\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'ba \'d0\f0\lang1033\'b5\f1\lang1049\'d1\'81\'d1\'82\'d1\'8c\'c2\f0\lang1033\'bb \f1\lang1049\'d0\'b8 \'c2\f0\lang1033\'ab\f1\lang1049\'d0\f0\lang1033\'b1\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\f0\lang1033\'b7 \f1\lang1049\'d0\'bf\'d1\'80\'d0\'be\'d0\f0\lang1033\'b1\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'be\'d0\'b2\'c2\f0\lang1033\'bb \f1\lang1049\'e2\'80\rdblquote  \'d0\'bd\'d0\f0\lang1033\'b0 \f1\lang1049\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f2\'87\f1\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'c2\f0\lang1033\'abP E\f1\lang1049\'c2\f0\lang1033\'bb vs \f1\lang1049\'c2\f0\lang1033\'abPE\f1\lang1049\'c2\f0\lang1033\'bb\par
+function compareTranscripts(heard, target) \{\par
+  const h = normalize(heard), t = normalize(target);\par
+  const s1 = similarity(h, t);\par
+  const s2 = similarity(h.replace(/\\s/g,''), t.replace(/\\s/g,''));\par
+  return Math.max(s1, s2);\par
+\}\par
+\par
+// ============ \f1\lang1049\'d0\f2\'9b\f1\'d0\'9e\'d0\ldblquote\'d0\f0\lang1033\u152?\f1\lang1049\'d0\'9a\'d0\'90 ============\par
+function currentWord() \{ return VOCAB[state.currentIndex]; \}\par
+\par
+function setFeedback(html, type = 'info', heard = null) \{\par
+  els.feedback.className = 'feedback ' + type;\par
+  els.feedback.innerHTML =\par
+    html + (heard ? `<div class="heard">\'f0\'9f\lquote\'82 \'d0\'af \'d1\'83\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\f2\'8b\f1\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'bb: \f1\lang1049\'c2\f0\lang1033\'ab$\{heard\}\f1\lang1049\'c2\f0\lang1033\'bb</div>` : '');\par
+\}\par
+\par
+function updateScoreUI(bump = false) \{\par
+  els.score.textContent  = `\f1\lang1049\'e2\f0\lang1033\-\f1\lang1049\'90 $\{state.score\}`;\par
+  els.streak.textContent = `\'f0\'9f\rdblquote\'a5 $\{state.streak\}`;\par
+  if (bump) \{\par
+    els.score.classList.add('bump');\par
+    setTimeout(() => els.score.classList.remove('bump'), 250);\par
+  \}\par
+\}\par
+\par
+function renderWeb() \{\par
+  els.webCells.innerHTML = '';\par
+  VOCAB.forEach((w, i) => \{\par
+    const cell = document.createElement('div');\par
+    cell.className = 'web-cell' + (state.completed.has(i) ? ' done' : '');\par
+    cell.textContent = state.completed.has(i) ? '\'e2\'9c\ldblquote ' : (i + 1);\par
+    cell.title = `$\{w.word\} \'e2\'80\rdblquote  $\{w.translation\}`;\par
+    els.webCells.appendChild(cell);\par
+  \});\par
+\}\par
+\par
+function showWord() \{\par
+  const w = currentWord();\par
+  els.word.textContent = w.emoji + ' ' + w.word;\par
+  els.translation.textContent = w.translation;\par
+  setFeedback('\'d0\'9d\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'bc\'d0\'b8 \'c2\f0\lang1033\'ab\f1\lang1049\'f0\'9f\rdblquote\'8a \'d0\'9f\'d0\'be\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d1\'8c\'c2\f0\lang1033\'bb, \f1\lang1049\'d0\f0\lang1033\'b7\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bc \'c2\f0\lang1033\'ab\f1\lang1049\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!\'c2\f0\lang1033\'bb', 'info');\par
+  els.btnSpeak.classList.remove('listening');\par
+  els.btnSpeak.textContent = '\f1\lang1049\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!';\par
+  els.btnSpeak.disabled = false;\par
+  els.btnListen.disabled = false;\par
+  renderWeb();\par
+\}\par
+\par
+function nextWord() \{\par
+  if (state.completed.size >= VOCAB.length) \{ showVictory(); return; \}\par
+  let next = (state.currentIndex + 1) % VOCAB.length;\par
+  let guard = 0;\par
+  while (state.completed.has(next) && guard++ < VOCAB.length) \{\par
+    next = (next + 1) % VOCAB.length;\par
+  \}\par
+  state.currentIndex = next;\par
+  showWord();\par
+\}\par
+\par
+function awardBadge(id, text) \{\par
+  if (state.badges.has(id)) return;\par
+  state.badges.add(id);\par
+  saveState();\par
+  els.badgePopup.textContent = text;\par
+  els.badgePopup.classList.add('show');\par
+  setTimeout(() => els.badgePopup.classList.remove('show'), 2600);\par
+\}\par
+\par
+function handleSuccess(heard) \{\par
+  state.streak++;\par
+  state.bestStreak = Math.max(state.bestStreak, state.streak);\par
+  state.score += 10;\par
+  state.completed.add(state.currentIndex);\par
+  updateScoreUI(true);\par
+  renderWeb();\par
+\par
+  const praise =\par
+    state.streak >= 5 ? '\'f0\'9f\f2\bullet\f0\lang1033\'b7\f1\lang1049\'ef\'b8\'8f \'d0\'9d\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'b2\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\'be\'d1\'8f\'d1\'82\'d0\'bd\'d0\'be! \'d0\'9f\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'83\'d1\f2\'87\f1\'d1\'8c\'d0\f0\lang1033\'b5 \f1\lang1049\'d1\f2\'87\f1\'d1\'83\'d1\'82\'d1\'8c\'d1\lquote  \'d0\'bf\'d0\'be\'d0\'b4\'d1\'81\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b7\f1\lang1049\'d1\f2\'8b\f1\'d0\'b2\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'82 \'e2\'80\rdblquote  \'d1\'82\'d1\f2\'8b \f1\'d0\'b2 \'d1\'83\'d0\'b4\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b5!' :\par
+    state.streak >= 3 ? '\f1\lang1049\'f0\'9f\rquote\'aa \'d0\'9e\'d1\'82\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'b8\'d1\f2\'87\f1\'d0\'bd\'d0\'be! \'d0\'9f\'d1\'80\'d0\'be\'d0\'b4\'d0\'be\'d0\f0\lang1033\'bb\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d0\'b2 \'d1\'82\'d0\'be\'d0\'bc \'d0\f0\lang1033\'b6\f1\lang1049\'d0\f0\lang1033\'b5 \f1\lang1049\'d0\'b4\'d1\'83\'d1\'85\'d0\f0\lang1033\'b5!' :\par
+                        '\f1\lang1049\'e2\'9c\'85 \'d0\rquote\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\'bd\'d0\'be! \'d0\'a2\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'ba \'d0\'b4\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b6\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d1\'8c!';\par
+  setFeedback(praise, 'ok', heard);\par
+\par
+  // \'d0\f2\emdash\f1\'d0\'bd\'d0\f0\lang1033\'b0\f1\lang1049\'d1\f2\'87\f1\'d0\'ba\'d0\'b8\par
+  if (state.completed.size === 1) awardBadge('first',   '\'f0\'9f\f2\bullet\f1\'b8\'ef\'b8\'8f \'d0\'9f\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\'b2\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'8f \'d0\'bd\'d0\'b8\'d1\'82\'d0\'be\'d1\f2\'87\f1\'d0\'ba\'d0\f0\lang1033\'b0 \f1\lang1049\'d0\'bf\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'83\'d1\'82\'d0\'b8\'d0\'bd\'d1\f2\'8b!');\par
+  if (state.streak >= 3)          awardBadge('streak3', '\f1\'f0\'9f\rdblquote\'a5 \'d0\'a2\'d1\'80\'d0\'b8 \'d0\'bf\'d0\'be\'d0\'b4\'d1\'80\'d1\'8f\'d0\'b4!');\par
+  if (state.streak >= 5)          awardBadge('streak5', '\'e2\f0\lang1033\-\f1\lang1049\'90 \'d0\'9f\'d1\'8f\'d1\'82\'d1\'8c \'d0\'bf\'d0\'be\'d0\'b4\'d1\'80\'d1\'8f\'d0\'b4!');\par
+  if (state.streak >= 10)         awardBadge('streak10','\'f0\'9f\'8f\f2\'86 \f1\'d0\rdblquote\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'81\'d1\'8f\'d1\'82\'d1\'8c \'d0\'bf\'d0\'be\'d0\'b4\'d1\'80\'d1\'8f\'d0\'b4! \'d0\f2\'9b\f1\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'b3\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bd\'d0\'b4\'d0\f0\lang1033\'b0!');\par
+  if (state.completed.size === VOCAB.length)\par
+    awardBadge('victory', '\f1\lang1049\'f0\'9f\'8f\f2\'86 \f1\'d0\'9f\'d0\'be\'d0\f0\lang1033\'b1\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'b4\'d0\f0\lang1033\'b0! \f1\lang1049\'d0\'a2\'d1\f2\'8b \f1\'e2\'80\rdblquote  \'d0\'bd\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'81\'d1\'82\'d0\'be\'d1\'8f\'d1\f2\'89\f1\'d0\'b8\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d0\'b3\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\'be\'d0\f3\u8470?\f0\lang1033 !');\par
+\par
+  saveState();\par
+  setTimeout(() => speak('Great job!', 'en-US', 0.9), 350);\par
+\par
+  // \f1\lang1049\'d0\'90\'d0\'b2\'d1\'82\'d0\'be\'d0\'bf\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'85\'d0\'be\'d0\'b4\par
+  state.pendingAdvance = setTimeout(() => \{\par
+    state.pendingAdvance = null;\par
+    if (state.completed.size < VOCAB.length) nextWord();\par
+    else showVictory();\par
+  \}, 1800);\par
+\}\par
+\par
+function handleFail(heard, sim) \{\par
+  state.streak = 0;\par
+  updateScoreUI();\par
+  const w = currentWord();\par
+  const hint =\par
+    sim > 0.4 && sim < 0.7\par
+      ? '\'d0\'9f\'d0\'be\'d1\f2\'87\f1\'d1\'82\'d0\'b8 \'d0\'bf\'d0\'be\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f2\'87\f1\'d0\'b8\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'be\'d1\'81\'d1\'8c! \'d0\'9f\'d0\'be\'d0\'bf\'d1\'80\'d0\'be\'d0\f0\lang1033\'b1\f1\lang1049\'d1\'83\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d1\f2\'89\f1\'d1\lquote  \'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b7\f1\lang1049\'d0\'be\'d0\'ba.'\par
+      : '\'d0\'9d\'d0\f0\lang1033\'b5 \f1\lang1049\'d1\'81\'d0\'b4\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'b2\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f1\'d1\'81\'d1\'8f, \'d0\'b3\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\'be\'d0\f3\u8470?\f0\lang1033 ! \f1\lang1049\'d0\'9f\'d0\'be\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d1\f2\'89\f1\'d1\lquote  \'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b7 \f1\lang1049\'d0\'b8 \'d0\'bf\'d0\'be\'d0\'b2\'d1\'82\'d0\'be\'d1\'80\'d0\'b8.';\par
+  setFeedback(\par
+    `\'e2\'9d\'8c $\{hint\}<br><small>\'d0\'9d\'d1\'83\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'bd\'d0\'be: <b>$\{w.word\}</b></small>`,\par
+    'err', heard\par
+  );\par
+  setTimeout(() => speak('Try again!', 'en-US', 0.9), 350);\par
+\}\par
+\par
+function showVictory() \{\par
+  els.word.textContent = '\'f0\'9f\'8f\f2\'86 \f1\'d0\'9f\'d0\'be\'d0\f0\lang1033\'b1\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'b4\'d0\f0\lang1033\'b0!';\par
+  els.translation.textContent = '\f1\lang1049\'d0\rquote\'d1\'81\'d0\f0\lang1033\'b5 \f1\lang1049\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'be\'d0\'b2\'d0\f0\lang1033\'b0 \f1\lang1049\'d0\'bc\'d0\'be\'d0\'b4\'d1\'83\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'8f \'d0\'be\'d1\'81\'d0\'b2\'d0\'be\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bd\'d1\f2\'8b!';\par
+  setFeedback(\par
+    '\f1\'f0\'9f\f2\bullet\f1\'b8\'ef\'b8\'8f \'d0\'a2\'d1\f2\'8b \f1\'d0\'be\'d1\f2\'87\f1\'d0\'b8\'d1\'81\'d1\'82\'d0\'b8\'d0\f0\lang1033\'bb \f1\lang1049\'d0\'b2\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'81\'d1\'8c \'d0\'b3\'d0\'be\'d1\'80\'d0\'be\'d0\'b4 \'d0\'be\'d1\'82 \'d0\'be\'d1\f0\lang1033\'80\f1\lang1049\'d0\'b8\'d0\f0\lang1033\'b1\f1\lang1049\'d0\'be\'d0\'ba! \'d0\f0\lang1033\'a7\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'be\'d0\'b2\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'ba-\'d0\'bf\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'83\'d0\'ba \'d0\'b3\'d0\'be\'d1\'80\'d0\'b4\'d0\'b8\'d1\'82\'d1\'81\'d1\'8f \'d1\'82\'d0\'be\'d0\f0\lang1033\'b1\f1\lang1049\'d0\'be\'d0\f3\u8470?\f0\lang1033 !',\par
+    'ok'\par
+  );\par
+  els.btnListen.disabled = true;\par
+  els.btnSpeak.disabled  = true;\par
+  els.btnSkip.textContent = '\f1\lang1049\'f0\'9f\rdblquote\'84 \'d0\'9d\'d0\f0\lang1033\'b0\f1\lang1049\'d1\f2\'87\f1\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'82\'d1\'8c \'d0\f0\lang1033\'b7\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'bd\'d0\'be\'d0\'b2\'d0\'be';\par
+  state.skipMode = 'restart';\par
+  renderWeb();\par
+\}\par
+\par
+// ============ \'d0\'9e\'d0\lquote\'d0\~\'d0\'90\'d0\lquote\'d0\'9e\'d0\'a2\'d0\f0\lang1033\'a7\f1\lang1049\'d0\f0\lang1033\u152?\f1\lang1049\'d0\'9a\'d0\f0\lang1033\u152? ============\par
+els.btnListen.addEventListener('click', () => \{\par
+  if (state.isRecognizing || state.pendingAdvance) return;\par
+  speak(currentWord().word);\par
+\});\par
+\par
+els.btnSpeak.addEventListener('click', () => \{\par
+  if (!recognizer) \{\par
+    setFeedback('\f1\lang1049\'e2\'9d\'8c \'d0\~\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'81\'d0\'bf\'d0\'be\'d0\f0\lang1033\'b7\f1\lang1049\'d0\'bd\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'b2\'d0\f0\lang1033\'b0\f1\lang1049\'d0\'bd\'d0\'b8\'d0\f0\lang1033\'b5 \f1\lang1049\'d0\'bd\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'b4\'d0\'be\'d1\'81\'d1\'82\'d1\'83\'d0\'bf\'d0\'bd\'d0\'be. \'d0\'9e\'d1\'82\'d0\'ba\'d1\'80\'d0\'be\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d1\f2\'84\f1\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f1\'d0\f0\lang1033\'bb \f1\lang1049\'d0\'b2 Chrome \'d0\'b8\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'b8 Edge.', 'err');\par
+    return;\par
+  \}\par
+  if (state.isRecognizing) return;\par
+  state.isRecognizing = true;\par
+  els.btnSpeak.disabled = true;\par
+  els.btnListen.disabled = true;\par
+  els.btnSpeak.textContent = '\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'8e...';\par
+  els.btnSpeak.classList.add('listening');\par
+  setFeedback('\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\ldblquote\'d0\'be\'d0\'b2\'d0\'be\'d1\'80\'d0\'b8!', 'info');\par
+  try \{ recognizer.start(); \}\par
+  catch (e) \{\par
+    console.warn(e);\par
+    state.isRecognizing = false;\par
+    els.btnSpeak.disabled = false;\par
+    els.btnListen.disabled = false;\par
+    els.btnSpeak.classList.remove('listening');\par
+    els.btnSpeak.textContent = '\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!';\par
+  \}\par
+\});\par
+\par
+if (recognizer) \{\par
+  recognizer.onresult = (event) => \{\par
+    state.isRecognizing = false;\par
+    els.btnSpeak.classList.remove('listening');\par
+    els.btnSpeak.textContent = '\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!';\par
+\par
+    const target = normalize(currentWord().word);\par
+    let best = null, bestSim = -1;\par
+    for (let i = 0; i < event.results[0].length; i++) \{\par
+      const heard = event.results[0][i].transcript;\par
+      const sim = compareTranscripts(heard, target);\par
+      if (sim > bestSim) \{ bestSim = sim; best = heard; \}\par
+    \}\par
+    // \'d0\'9d\'d0\f0\lang1033\'b0 \f1\lang1049\'d1\'83\'d1\'81\'d0\'bf\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'85\'d0\f0\lang1033\'b5 \f1\lang1049\'d0\'ba\'d0\'bd\'d0\'be\'d0\'bf\'d0\'ba\'d1\'83 \'d0\'bf\'d0\'be\'d0\'ba\'d0\f0\lang1033\'b0 \f1\lang1049\'d0\'9d\'d0\f2\bullet  \f1\'d0\'b2\'d0\'ba\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'8e\'d1\f2\'87\f1\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bc \'e2\'80\rdblquote  \'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b4\'d1\lquote\'d0\'bc \'d0\f0\lang1033\'b0\f1\lang1049\'d0\'b2\'d1\'82\'d0\'be\'d0\'bf\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'85\'d0\'be\'d0\'b4\'d0\f0\lang1033\'b0\par
+    if (bestSim >= 0.7) \{\par
+      handleSuccess(best);\par
+    \} else \{\par
+      els.btnSpeak.disabled = false;\par
+      els.btnListen.disabled = false;\par
+      handleFail(best, bestSim);\par
+    \}\par
+  \};\par
+\par
+  recognizer.onerror = (event) => \{\par
+    state.isRecognizing = false;\par
+    els.btnSpeak.disabled = false;\par
+    els.btnListen.disabled = false;\par
+    els.btnSpeak.classList.remove('listening');\par
+    els.btnSpeak.textContent = '\f1\lang1049\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!';\par
+    if (event.error === 'no-speech') \{\par
+      setFeedback('\'f0\'9f\f0\lang1033\'a4\rdblquote  \f1\lang1049\'d0\'af \'d0\'bd\'d0\'b8\'d1\f2\'87\f1\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'b3\'d0\'be \'d0\'bd\'d0\f0\lang1033\'b5 \f1\lang1049\'d1\'83\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\f2\'8b\f1\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'bb. \f1\lang1049\'d0\'9f\'d0\'be\'d0\'bf\'d1\'80\'d0\'be\'d0\f0\lang1033\'b1\f1\lang1049\'d1\'83\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d1\f2\'89\f1\'d1\lquote  \'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b7 \f1\lang1049\'d0\'b3\'d1\'80\'d0\'be\'d0\'bc\'d1\f2\'87\f1\'d0\f0\lang1033\'b5!', 'err');\par
+    \} else if (event.error === 'not-allowed') \{\par
+      setFeedback('\f1\lang1049\'f0\'9f\'9a\f0\lang1033\'ab \f1\lang1049\'d0\~\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b7\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b5\f1\lang1049\'d1\f0\lang1033\'80\f1\lang1049\'d0\'b8 \'d0\'b4\'d0\'be\'d1\'81\'d1\'82\'d1\'83\'d0\'bf \'d0\'ba \'d0\'bc\'d0\'b8\'d0\'ba\'d1\'80\'d0\'be\'d1\f2\'84\f1\'d0\'be\'d0\'bd\'d1\'83 \'d0\'b2 \'d0\'bd\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'81\'d1\'82\'d1\'80\'d0\'be\'d0\f3\u8470?\f1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'85 \'d0\f0\lang1033\'b1\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d1\'83\'d0\f0\lang1033\'b7\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b0.', 'err');\par
+    \} else \{\par
+      setFeedback('\f1\lang1049\'e2\'9a\~\'ef\'b8\'8f \'d0\'9e\'d1\f0\lang1033\'80\f1\lang1049\'d0\'b8\'d0\f0\lang1033\'b1\f1\lang1049\'d0\'ba\'d0\f0\lang1033\'b0: ' + event.error, 'err');\par
+    \}\par
+  \};\par
+\par
+  recognizer.onend = () => \{\par
+    if (state.isRecognizing) \{\par
+      state.isRecognizing = false;\par
+      els.btnSpeak.disabled = false;\par
+      els.btnListen.disabled = false;\par
+      els.btnSpeak.classList.remove('listening');\par
+      els.btnSpeak.textContent = '\f1\lang1049\'f0\'9f\'8e\f0\lang1033\'a4 \f1\lang1049\'d0\'a1\'d0\'ba\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b6\f1\lang1049\'d0\'b8!';\par
+    \}\par
+  \};\par
+\}\par
+\par
+els.btnSkip.addEventListener('click', () => \{\par
+  if (state.pendingAdvance) \{\par
+    clearTimeout(state.pendingAdvance);\par
+    state.pendingAdvance = null;\par
+  \}\par
+  if (state.skipMode === 'restart') \{\par
+    state.completed.clear();\par
+    state.currentIndex = 0;\par
+    state.streak = 0;\par
+    state.skipMode = 'skip';\par
+    saveState();\par
+    els.btnSkip.textContent = '\'d0\'9f\'d1\'80\'d0\'be\'d0\'bf\'d1\'83\'d1\'81\'d1\'82\'d0\'b8\'d1\'82\'d1\'8c \'e2\f2\'86\rquote ';\par
+    showWord();\par
+  \} else \{\par
+    state.streak = 0;\par
+    updateScoreUI();\par
+    nextWord();\par
+  \}\par
+\});\par
+\par
+// ============ \f1\'d0\'a1\'d0\'a2\'d0\'90\'d0\~\'d0\'a2 ============\par
+function init() \{\par
+  loadState();\par
+  updateScoreUI();\par
+  renderWeb();\par
+  if (state.completed.size >= VOCAB.length) \{\par
+    showVictory();\par
+  \} else \{\par
+    let idx = 0;\par
+    while (state.completed.has(idx) && idx < VOCAB.length) idx++;\par
+    state.currentIndex = idx < VOCAB.length ? idx : 0;\par
+    showWord();\par
+  \}\par
+  els.status.textContent =\par
+    '\'f0\'9f\rquote\'a1 \'d0\'a1\'d0\'be\'d0\'b2\'d0\f0\lang1033\'b5\f1\lang1049\'d1\'82: \'d1\'81\'d0\'bd\'d0\f0\lang1033\'b0\f1\lang1049\'d1\f2\'87\f1\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'bb\f1\lang1049\'d0\f0\lang1033\'b0 \f1\lang1049\'d0\'bf\'d0\'be\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d1\'83\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f3\u8470?\f0\lang1033  \f1\lang1049\'d1\'81\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'be\'d0\'b2\'d0\'be, \'d0\'bf\'d0\'be\'d1\'82\'d0\'be\'d0\'bc \'d0\'bf\'d0\'be\'d0\'b2\'d1\'82\'d0\'be\'d1\'80\'d0\'b8 \'d0\'b2 \'d0\'bc\'d0\'b8\'d0\'ba\'d1\'80\'d0\'be\'d1\f2\'84\f1\'d0\'be\'d0\'bd. ' +\par
+    '\'d0\'9d\'d1\'83\'d0\f0\lang1033\'b6\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bd Chrome \'d0\'b8\'d0\f0\lang1033\'bb\f1\lang1049\'d0\'b8 Edge. \'d0\'9c\'d0\'b8\'d0\'ba\'d1\'80\'d0\'be\'d1\f2\'84\f1\'d0\'be\'d0\'bd \'d1\'81\'d0\'bf\'d1\'80\'d0\'be\'d1\'81\'d0\'b8\'d1\'82 \'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b7\f1\lang1049\'d1\'80\'d0\f0\lang1033\'b5\f1\lang1049\'d1\f0\lang1033\'80\f1\lang1049\'d0\f0\lang1033\'b5\f1\lang1049\'d0\'bd\'d0\'b8\'d0\f0\lang1033\'b5 \f1\lang1049\'d0\'be\'d0\'b4\'d0\'b8\'d0\'bd \'d1\'80\'d0\f0\lang1033\'b0\f1\lang1049\'d0\f0\lang1033\'b7.';\par
+\}\par
+\par
+init();\par
+</script>\par
+</body>\par
+</html>\par
+}
+ 
