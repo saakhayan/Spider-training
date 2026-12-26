@@ -2,7 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spider-Trainer">
 <title>🕷️ Spider-Trainer — Spotlight 3</title>
 <style>
   :root {
@@ -14,9 +18,10 @@
     --ok: #4caf50;
     --err: #f44336;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
   body {
-    font-family: 'Comic Sans MS', 'Comic Neue', system-ui, sans-serif;
+    font-family: 'Comic Sans MS', 'Comic Neue', system-ui, -apple-system, sans-serif;
     background:
       radial-gradient(circle at 20% 20%, rgba(230,36,41,0.15), transparent 40%),
       radial-gradient(circle at 80% 80%, rgba(13,71,161,0.25), transparent 40%),
@@ -27,7 +32,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 16px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
   }
   .header {
     width: 100%;
@@ -36,19 +44,23 @@
     justify-content: space-between;
     align-items: center;
     background: var(--panel);
-    padding: 12px 20px;
+    padding: 10px 14px;
     border-radius: 16px;
-    border: 3px solid var(--spider-red);
-    margin-bottom: 16px;
+    border: 2px solid var(--spider-red);
+    margin-bottom: 10px;
+    gap: 8px;
   }
-  .spider-avatar { font-size: 2rem; }
-  .score-panel { display: flex; gap: 12px; }
+  .spider-avatar { font-size: 1.7rem; }
+  .subtitle { font-size: 0.75rem; opacity: 0.7; }
+  .score-panel { display: flex; gap: 6px; flex-shrink: 0; }
   .score-pill {
     background: var(--spider-blue);
-    padding: 6px 14px;
+    padding: 5px 10px;
     border-radius: 20px;
     font-weight: bold;
+    font-size: 0.9rem;
     transition: transform 0.2s;
+    white-space: nowrap;
   }
   .score-pill.bump { transform: scale(1.2); }
   .progress-web {
@@ -56,15 +68,16 @@
     max-width: 900px;
     background: var(--panel);
     border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 16px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
     border: 2px solid rgba(255,255,255,0.1);
   }
+  .web-title { font-size: 0.8rem; opacity: 0.85; }
   .web-cells {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
-    gap: 6px;
-    margin-top: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+    gap: 4px;
+    margin-top: 6px;
   }
   .web-cell {
     aspect-ratio: 1;
@@ -73,63 +86,70 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.9rem;
+    font-size: 0.75rem;
     transition: all 0.4s;
     border: 2px solid rgba(255,255,255,0.15);
   }
   .web-cell.done {
     background: var(--spider-red);
     border-color: var(--spider-yellow);
-    transform: scale(1.1);
-    box-shadow: 0 0 12px var(--spider-red);
+    transform: scale(1.08);
+    box-shadow: 0 0 10px var(--spider-red);
   }
   .card {
     width: 100%;
     max-width: 900px;
     background: var(--panel);
-    border-radius: 24px;
-    padding: 32px 24px;
-    border: 3px solid var(--spider-red);
+    border-radius: 20px;
+    padding: 22px 16px;
+    border: 2px solid var(--spider-red);
     text-align: center;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .word-display {
-    font-size: 3rem;
+    font-size: 2.4rem;
     font-weight: bold;
-    margin: 16px 0;
-    text-shadow: 3px 3px 0 var(--spider-red);
-    letter-spacing: 1px;
-    min-height: 4rem;
+    margin: 8px 0;
+    text-shadow: 2px 2px 0 var(--spider-red);
+    letter-spacing: 0.5px;
+    min-height: 3.4rem;
+    line-height: 1.15;
+    word-break: break-word;
   }
   .translation {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     color: var(--spider-yellow);
-    margin-bottom: 24px;
-    min-height: 1.5rem;
+    margin-bottom: 16px;
+    min-height: 1.3rem;
   }
   .buttons {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     justify-content: center;
     flex-wrap: wrap;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   button {
     font-family: inherit;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: bold;
-    padding: 14px 24px;
+    padding: 14px 20px;
     border: none;
-    border-radius: 12px;
+    border-radius: 14px;
     cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
+    transition: transform 0.12s, box-shadow 0.12s;
+    min-height: 50px;
+    flex: 1 1 140px;
+    max-width: 240px;
   }
-  button:active { transform: scale(0.95); }
+  button:active { transform: scale(0.96); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-listen { background: var(--spider-blue); color: #fff; }
-  .btn-listen:hover:not(:disabled) { box-shadow: 0 0 16px var(--spider-blue); }
-  .btn-speak { background: var(--spider-red); color: #fff; font-size: 1.2rem; }
-  .btn-speak:hover:not(:disabled) { box-shadow: 0 0 16px var(--spider-red); }
+  .btn-speak { background: var(--spider-red); color: #fff; font-size: 1.15rem; }
   .btn-speak.listening {
     background: var(--spider-yellow);
     color: #000;
@@ -137,64 +157,75 @@
   }
   @keyframes pulse {
     0%, 100% { box-shadow: 0 0 0 0 var(--spider-yellow); }
-    50% { box-shadow: 0 0 0 12px rgba(255,215,0,0); }
+    50% { box-shadow: 0 0 0 10px rgba(255,215,0,0); }
   }
   .btn-skip {
     background: rgba(255,255,255,0.15);
     color: #fff;
-    padding: 10px 20px;
-    font-size: 0.95rem;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    min-height: 42px;
+    flex: 0 1 auto;
+    max-width: none;
   }
   .feedback {
-    margin-top: 20px;
-    padding: 16px;
+    margin-top: 14px;
+    padding: 12px;
     border-radius: 12px;
-    font-size: 1.1rem;
-    min-height: 72px;
+    font-size: 1rem;
+    min-height: 64px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
+    line-height: 1.3;
   }
   .feedback.ok  { background: rgba(76,175,80,0.2);  border: 2px solid var(--ok); }
   .feedback.err { background: rgba(244,67,54,0.15); border: 2px solid var(--err); }
   .feedback.info { background: rgba(13,71,161,0.25); border: 2px solid var(--spider-blue); }
-  .heard { font-size: 0.9rem; opacity: 0.85; }
+  .heard { font-size: 0.85rem; opacity: 0.85; word-break: break-word; }
   .badge-popup {
     position: fixed;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%) scale(0);
     background: linear-gradient(135deg, var(--spider-red), var(--spider-blue));
-    padding: 24px 40px;
+    padding: 20px 26px;
     border-radius: 20px;
     border: 4px solid var(--spider-yellow);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: bold;
     text-align: center;
     z-index: 1000;
     transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
-    box-shadow: 0 0 40px var(--spider-yellow);
-    max-width: 80vw;
+    box-shadow: 0 0 30px var(--spider-yellow);
+    max-width: 86vw;
   }
   .badge-popup.show { transform: translate(-50%, -50%) scale(1); }
   .status-bar {
-    margin-top: 12px;
-    font-size: 0.85rem;
-    opacity: 0.7;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    opacity: 0.75;
     text-align: center;
     max-width: 900px;
+    line-height: 1.35;
+  }
+  @media (max-width: 480px) {
+    .word-display { font-size: 2rem; }
+    .card { padding: 16px 12px; }
+    button { padding: 13px 14px; font-size: 1rem; }
+    .subtitle { display: none; }
   }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div style="display:flex; align-items:center; gap:12px;">
+  <div style="display:flex; align-items:center; gap:10px; min-width:0;">
     <span class="spider-avatar">🕷️</span>
-    <div>
-      <div style="font-weight:bold;">Spider-Trainer</div>
-      <div style="font-size:0.8rem; opacity:0.7;">Spotlight 3 · Module 1 · School days!</div>
+    <div style="min-width:0;">
+      <div style="font-weight:bold; font-size:1rem;">Spider-Trainer</div>
+      <div class="subtitle">Spotlight 3 · Module 1 · School days!</div>
     </div>
   </div>
   <div class="score-panel">
@@ -204,7 +235,7 @@
 </div>
 
 <div class="progress-web">
-  <div style="font-size:0.9rem; opacity:0.85;">🕸️ Паутина прогресса — «очисти» все районы города</div>
+  <div class="web-title">🕸️ Паутина прогресса — «очисти» все районы города</div>
   <div class="web-cells" id="webCells"></div>
 </div>
 
@@ -227,25 +258,23 @@
 <div class="badge-popup" id="badgePopup"></div>
 
 <script>
-// ============ ДАННЫЕ ============
 const VOCAB = [
-  { word: 'pen',        translation: 'ручка',            emoji: '🖊️' },
-  { word: 'pencil',     translation: 'карандаш',         emoji: '✏️' },
-  { word: 'book',       translation: 'книга',            emoji: '📕' },
-  { word: 'ruler',      translation: 'линейка',          emoji: '📏' },
-  { word: 'rubber',     translation: 'ластик',           emoji: '🧽' },
-  { word: 'school bag', translation: 'рюкзак',           emoji: '🎒' },
-  { word: 'pencil case',translation: 'пенал',            emoji: '🗂️' },
-  { word: 'desk',       translation: 'парта',            emoji: '🪑' },
-  { word: 'chair',      translation: 'стул',             emoji: '💺' },
-  { word: 'Maths',      translation: 'математика',       emoji: '🔢' },
-  { word: 'English',    translation: 'английский',       emoji: '🇬🇧' },
-  { word: 'Art',        translation: 'ИЗО',              emoji: '🎨' },
-  { word: 'PE',         translation: 'физкультура',      emoji: '⚽' },
-  { word: 'Music',      translation: 'музыка',           emoji: '🎵' }
+  { word: 'pen',        translation: 'ручка',        emoji: '🖊️' },
+  { word: 'pencil',     translation: 'карандаш',     emoji: '✏️' },
+  { word: 'book',       translation: 'книга',        emoji: '📕' },
+  { word: 'ruler',      translation: 'линейка',      emoji: '📏' },
+  { word: 'rubber',     translation: 'ластик',       emoji: '🧽' },
+  { word: 'school bag', translation: 'рюкзак',       emoji: '🎒' },
+  { word: 'pencil case',translation: 'пенал',        emoji: '🗂️' },
+  { word: 'desk',       translation: 'парта',        emoji: '🪑' },
+  { word: 'chair',      translation: 'стул',         emoji: '💺' },
+  { word: 'Maths',      translation: 'математика',   emoji: '🔢' },
+  { word: 'English',    translation: 'английский',   emoji: '🇬🇧' },
+  { word: 'Art',        translation: 'ИЗО',          emoji: '🎨' },
+  { word: 'PE',         translation: 'физкультура',  emoji: '⚽' },
+  { word: 'Music',      translation: 'музыка',       emoji: '🎵' }
 ];
 
-// ============ СОСТОЯНИЕ ============
 const state = {
   currentIndex: 0,
   score: 0,
@@ -254,7 +283,7 @@ const state = {
   completed: new Set(),
   badges: new Set(),
   isRecognizing: false,
-  skipMode: 'skip',        // 'skip' | 'restart'
+  skipMode: 'skip',
   pendingAdvance: null
 };
 
@@ -265,7 +294,7 @@ function loadState() {
     if (s.badges)    state.badges    = new Set(s.badges);
     if (typeof s.score === 'number') state.score = s.score;
     if (typeof s.bestStreak === 'number') state.bestStreak = s.bestStreak;
-  } catch (e) { console.warn('load failed', e); }
+  } catch (e) {}
 }
 function saveState() {
   localStorage.setItem('spiderTrainerM1', JSON.stringify({
@@ -276,31 +305,49 @@ function saveState() {
   }));
 }
 
-// ============ DOM ============
 const els = {
-  word:       document.getElementById('wordDisplay'),
-  translation:document.getElementById('translation'),
-  btnListen:  document.getElementById('btnListen'),
-  btnSpeak:   document.getElementById('btnSpeak'),
-  btnSkip:    document.getElementById('btnSkip'),
-  feedback:   document.getElementById('feedback'),
-  score:      document.getElementById('scoreDisplay'),
-  streak:     document.getElementById('streakDisplay'),
-  webCells:   document.getElementById('webCells'),
-  badgePopup: document.getElementById('badgePopup'),
-  status:     document.getElementById('statusText')
+  word:        document.getElementById('wordDisplay'),
+  translation: document.getElementById('translation'),
+  btnListen:   document.getElementById('btnListen'),
+  btnSpeak:    document.getElementById('btnSpeak'),
+  btnSkip:     document.getElementById('btnSkip'),
+  feedback:    document.getElementById('feedback'),
+  score:       document.getElementById('scoreDisplay'),
+  streak:      document.getElementById('streakDisplay'),
+  webCells:    document.getElementById('webCells'),
+  badgePopup:  document.getElementById('badgePopup'),
+  status:      document.getElementById('statusText')
 };
 
-// ============ ОЗВУЧКА ============
+/* ---------- Озвучка с поддержкой мобильных ---------- */
+let englishVoice = null;
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = speechSynthesis.getVoices();
+  englishVoice =
+    voices.find(v => /en-US/i.test(v.lang) && /Google|Samantha|Alex/i.test(v.name)) ||
+    voices.find(v => /en-US/i.test(v.lang)) ||
+    voices.find(v => /^en[-_]/i.test(v.lang)) ||
+    null;
+}
+if ('speechSynthesis' in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
 function speak(text, lang = 'en-US', rate = 0.85) {
   if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang; u.rate = rate; u.pitch = 1;
-  window.speechSynthesis.speak(u);
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = rate;
+    u.pitch = 1;
+    if (englishVoice) u.voice = englishVoice;
+    speechSynthesis.speak(u);
+  } catch (e) {}
 }
 
-// ============ РАСПОЗНАВАНИЕ ============
+/* ---------- Распознавание речи ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognizer = null;
 if (SR) {
@@ -309,12 +356,9 @@ if (SR) {
   recognizer.interimResults = false;
   recognizer.maxAlternatives = 3;
   recognizer.continuous = false;
-} else {
-  els.status.textContent =
-    '⚠️ Распознавание речи не поддерживается. Открой файл в Chrome или Edge.';
 }
 
-// ============ УТИЛИТЫ ============
+/* ---------- Утилиты ---------- */
 function levenshtein(a, b) {
   a = a.toLowerCase(); b = b.toLowerCase();
   const m = a.length, n = b.length;
@@ -331,17 +375,13 @@ function levenshtein(a, b) {
   return dp[m][n];
 }
 function normalize(s) {
-  return s.toLowerCase()
-    .replace(/[.,!?;:"']/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return s.toLowerCase().replace(/[.,!?;:"']/g, '').replace(/\s+/g, ' ').trim();
 }
 function similarity(a, b) {
   a = a.toLowerCase().trim(); b = b.toLowerCase().trim();
   if (!a.length || !b.length) return 0;
   return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
 }
-// Сравниваем «как есть» и «без пробелов» — на случай «P E» vs «PE»
 function compareTranscripts(heard, target) {
   const h = normalize(heard), t = normalize(target);
   const s1 = similarity(h, t);
@@ -349,7 +389,7 @@ function compareTranscripts(heard, target) {
   return Math.max(s1, s2);
 }
 
-// ============ ЛОГИКА ============
+/* ---------- Логика ---------- */
 function currentWord() { return VOCAB[state.currentIndex]; }
 
 function setFeedback(html, type = 'info', heard = null) {
@@ -357,7 +397,6 @@ function setFeedback(html, type = 'info', heard = null) {
   els.feedback.innerHTML =
     html + (heard ? `<div class="heard">👂 Я услышал: «${heard}»</div>` : '');
 }
-
 function updateScoreUI(bump = false) {
   els.score.textContent  = `⭐ ${state.score}`;
   els.streak.textContent = `🔥 ${state.streak}`;
@@ -366,18 +405,15 @@ function updateScoreUI(bump = false) {
     setTimeout(() => els.score.classList.remove('bump'), 250);
   }
 }
-
 function renderWeb() {
   els.webCells.innerHTML = '';
   VOCAB.forEach((w, i) => {
     const cell = document.createElement('div');
     cell.className = 'web-cell' + (state.completed.has(i) ? ' done' : '');
     cell.textContent = state.completed.has(i) ? '✓' : (i + 1);
-    cell.title = `${w.word} — ${w.translation}`;
     els.webCells.appendChild(cell);
   });
 }
-
 function showWord() {
   const w = currentWord();
   els.word.textContent = w.emoji + ' ' + w.word;
@@ -389,7 +425,6 @@ function showWord() {
   els.btnListen.disabled = false;
   renderWeb();
 }
-
 function nextWord() {
   if (state.completed.size >= VOCAB.length) { showVictory(); return; }
   let next = (state.currentIndex + 1) % VOCAB.length;
@@ -400,7 +435,6 @@ function nextWord() {
   state.currentIndex = next;
   showWord();
 }
-
 function awardBadge(id, text) {
   if (state.badges.has(id)) return;
   state.badges.add(id);
@@ -409,7 +443,6 @@ function awardBadge(id, text) {
   els.badgePopup.classList.add('show');
   setTimeout(() => els.badgePopup.classList.remove('show'), 2600);
 }
-
 function handleSuccess(heard) {
   state.streak++;
   state.bestStreak = Math.max(state.bestStreak, state.streak);
@@ -424,7 +457,6 @@ function handleSuccess(heard) {
                         '✅ Верно! Так держать!';
   setFeedback(praise, 'ok', heard);
 
-  // Значки
   if (state.completed.size === 1) awardBadge('first',   '🕸️ Первая ниточка паутины!');
   if (state.streak >= 3)          awardBadge('streak3', '🔥 Три подряд!');
   if (state.streak >= 5)          awardBadge('streak5', '⭐ Пять подряд!');
@@ -433,16 +465,14 @@ function handleSuccess(heard) {
     awardBadge('victory', '🏆 Победа! Ты — настоящий герой!');
 
   saveState();
-  setTimeout(() => speak('Great job!', 'en-US', 0.9), 350);
+  setTimeout(() => speak('Great job!', 'en-US', 0.9), 300);
 
-  // Автопереход
   state.pendingAdvance = setTimeout(() => {
     state.pendingAdvance = null;
     if (state.completed.size < VOCAB.length) nextWord();
     else showVictory();
-  }, 1800);
+  }, 1900);
 }
-
 function handleFail(heard, sim) {
   state.streak = 0;
   updateScoreUI();
@@ -451,20 +481,13 @@ function handleFail(heard, sim) {
     sim > 0.4 && sim < 0.7
       ? 'Почти получилось! Попробуй ещё разок.'
       : 'Не сдавайся, герой! Послушай ещё раз и повтори.';
-  setFeedback(
-    `❌ ${hint}<br><small>Нужно: <b>${w.word}</b></small>`,
-    'err', heard
-  );
-  setTimeout(() => speak('Try again!', 'en-US', 0.9), 350);
+  setFeedback(`❌ ${hint}<br><small>Нужно: <b>${w.word}</b></small>`, 'err', heard);
+  setTimeout(() => speak('Try again!', 'en-US', 0.9), 300);
 }
-
 function showVictory() {
   els.word.textContent = '🏆 Победа!';
   els.translation.textContent = 'Все слова модуля освоены!';
-  setFeedback(
-    '🕸️ Ты очистил весь город от ошибок! Человек-паук гордится тобой!',
-    'ok'
-  );
+  setFeedback('🕸️ Ты очистил весь город от ошибок! Человек-паук гордится тобой!', 'ok');
   els.btnListen.disabled = true;
   els.btnSpeak.disabled  = true;
   els.btnSkip.textContent = '🔄 Начать заново';
@@ -472,7 +495,7 @@ function showVictory() {
   renderWeb();
 }
 
-// ============ ОБРАБОТЧИКИ ============
+/* ---------- Обработчики ---------- */
 els.btnListen.addEventListener('click', () => {
   if (state.isRecognizing || state.pendingAdvance) return;
   speak(currentWord().word);
@@ -480,7 +503,7 @@ els.btnListen.addEventListener('click', () => {
 
 els.btnSpeak.addEventListener('click', () => {
   if (!recognizer) {
-    setFeedback('❌ Распознавание недоступно. Открой файл в Chrome или Edge.', 'err');
+    setFeedback('❌ На этом браузере распознавание речи недоступно. Открой в Chrome (Android) или Safari (iPhone).', 'err');
     return;
   }
   if (state.isRecognizing) return;
@@ -492,12 +515,12 @@ els.btnSpeak.addEventListener('click', () => {
   setFeedback('🎤 Говори!', 'info');
   try { recognizer.start(); }
   catch (e) {
-    console.warn(e);
     state.isRecognizing = false;
     els.btnSpeak.disabled = false;
     els.btnListen.disabled = false;
     els.btnSpeak.classList.remove('listening');
     els.btnSpeak.textContent = '🎤 Скажи!';
+    setFeedback('⚠️ Не удалось запустить микрофон. Попробуй ещё раз.', 'err');
   }
 });
 
@@ -514,7 +537,6 @@ if (recognizer) {
       const sim = compareTranscripts(heard, target);
       if (sim > bestSim) { bestSim = sim; best = heard; }
     }
-    // На успехе кнопку пока НЕ включаем — ждём автоперехода
     if (bestSim >= 0.7) {
       handleSuccess(best);
     } else {
@@ -533,9 +555,11 @@ if (recognizer) {
     if (event.error === 'no-speech') {
       setFeedback('🤔 Я ничего не услышал. Попробуй ещё раз громче!', 'err');
     } else if (event.error === 'not-allowed') {
-      setFeedback('🚫 Разреши доступ к микрофону в настройках браузера.', 'err');
+      setFeedback('🚫 Разреши доступ к микрофону в настройках браузера для этого сайта.', 'err');
+    } else if (event.error === 'network') {
+      setFeedback('📶 Нет связи с сервисом распознавания. Проверь интернет или попробуй в Chrome/Safari.', 'err');
     } else {
-      setFeedback('⚠️ Ошибка: ' + event.error, 'err');
+      setFeedback('⚠️ Ошибка микрофона: ' + event.error, 'err');
     }
   };
 
@@ -570,7 +594,7 @@ els.btnSkip.addEventListener('click', () => {
   }
 });
 
-// ============ СТАРТ ============
+/* ---------- Старт ---------- */
 function init() {
   loadState();
   updateScoreUI();
@@ -583,9 +607,12 @@ function init() {
     state.currentIndex = idx < VOCAB.length ? idx : 0;
     showWord();
   }
-  els.status.textContent =
-    '💡 Совет: сначала послушай слово, потом повтори в микрофон. ' +
-    'Нужен Chrome или Edge. Микрофон спросит разрешение один раз.';
+
+  if (!recognizer) {
+    els.status.textContent = '⚠️ Этот браузер не поддерживает микрофон для английского. Открой в Chrome (Android) или Safari (iPhone).';
+  } else {
+    els.status.textContent = '💡 На телефоне: разреши микрофон при первом нажатии «🎤 Скажи!». Говори чётко по-английски.';
+  }
 }
 
 init();
